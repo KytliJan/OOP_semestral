@@ -165,12 +165,6 @@ class StorageLocation: # Sjednocená třída pro skladovací místa
         self.x_coordinate = x_coordinate
         self.y_coordinate = y_coordinate
 
-#    def display_info(self):                                #nahrazeno self.__str__() metodou
-#        print(f"Kde: {self.position}")
-#        print(f"Popis: {self.description}")
-#        print(f"Souřadnice X: {self.x_coordinate}")
-#        print(f"Souřadnice Y: {self.y_coordinate}")
-
     def __str__(self):  
 
             return (
