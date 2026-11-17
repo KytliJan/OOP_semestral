@@ -1,42 +1,19 @@
-# semestralka OOP
-#Vytvoření knihovny spojovacích prvků pro jednoduché vyhledávání ve skladišti.
-# Program s webovým rozhraním s možností vyhledávání součástí za pomoci filtrů.
-# Dva možné režimy: uživatel, který může pouze vyhledávat a odebírat/přidávat počet součástek,
-# a admin, který může přidávat skladovací místa, měnit pozici součástí, přidávat součásti a upravovat jejich atributy: délku, použití, jméno..
-
-
-#Postup: 
-#1# Základní OOP model
-#Vytvořit třídy Fastener, StorageLocation a Inventory. Vyzkoušet vytváření objektů, ukládání do seznamů a vyhledávání.
-#2#Databáze
-#Přidat SQLite a SQLAlchemy. Naučit se ukládat objekty, načítat je a upravovat jejich atributy.
-#3#Vyhledávání a filtry
-#Vytvořit metody pro kombinované filtrování podle typu, průměru, délky, materiálu a umístění.
-#4#Webové rozhraní
-#Pomocí Flask vytvořit stránky, formuláře a přehled skladových položek.
-#5#Uživatelské účty a oprávnění
-#Přidat přihlašování, rozlišení rolí USER a ADMIN a zabezpečení administrátorských operací.
-#6#Dokončení
-#Otestovat aplikaci, přidat kontrolu vstupních údajů a případně export skladových dat do CSV nebo Excelu.
-
 #1#
+class StockItem: # Rodičovská třída pro všechny skladované součásti
+   
 
-from os import name
-
-
-class Fastener: # Třída pro reprezentaci spojovacích prvků
-
-    def __init__(self, name, fastener_type, diameter,
-                 length, material, quantity, application, location=None):
+    def __init__(self, name, category, quantity=1,
+                 application=None, material=None,
+                 diameter=None, length=None):
 
         self.name = name
-        self.fastener_type = fastener_type
-        self.diameter = diameter
-        self.length = length
-        self.material = material
+        self.category = category        # Kategorie součástí (např. šroub, matice, podložka, polotovar, náhradní díl)
         self.quantity = quantity
         self.application = application
-        self.location = location
+        self.material = material
+        self.diameter = diameter
+        self.length = length
+        self.location = None
 
     def add_stock(self, amount):
         if amount <= 0:
@@ -58,71 +35,150 @@ class Fastener: # Třída pro reprezentaci spojovacích prvků
 
     def display_info(self):
         print(f"Název: {self.name}")
-        print(f"Typ: {self.fastener_type}")
-        print(f"Průměr: {self.diameter} mm")
-        print(f"Délka: {self.length} mm")
-        print(f"Materiál: {self.material}")
+        print(f"Kategorie: {self.category}")
         print(f"Množství: {self.quantity} ks")
         print(f"Použití: {self.application}")
+        print(f"Materiál: {self.material}")
+        print(f"Průměr: {self.diameter} mm")
+        print(f"Délka: {self.length} mm")
 
-M8_40_88 = Fastener( "Šroub M8x40", "Šroub", 8, 40, "Ocel 8.8", 150, "Na traktor 120248")
-M8_40_88.display_info()
+
+class Fastener(StockItem): # Třída pro reprezentaci spojovacích prvků
+
+    def __init__(self, name, category, diameter,
+                 length, material, quantity=1, application=None):
+
+        super().__init__(name, category, quantity, application, material, diameter, length)
 
 
-class FastenerLocation: # Třída pro reprezentaci skladovacího místa pro spojovací prvky
+class Bolt(Fastener):
+    def __init__(self, name, diameter, length, material,
+                 head_type=None, drive_type=None, quantity=1, application=None):
 
-    def __init__(self, location, x_coordinate, y_coordinate):
+        super().__init__(
+            name=name,
+            category="Šroub",
+            diameter=diameter,
+            length=length,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
 
-        self.location = location
+        self.head_type = head_type      #šestihranná, válcová, zápustná…
+        self.drive_type = drive_type    #křížová, plochá, imbusová, torx…
+
+    def display_info(self):
+        super().display_info()
+        print(f"Typ hlavy: {self.head_type}")
+        print(f"Typ drážky: {self.drive_type}")
+
+
+class Nut(Fastener):
+    def __init__(self, name, diameter, material, head_shape=None,
+                 quantity=1, application=None):
+
+        super().__init__(
+            name=name,
+            category="Matice",
+            diameter=diameter,
+            length=None,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
+
+        self.head_shape = head_shape      #šestihranná, čtyřhranná, uzavřená…
+
+    def display_info(self):
+        super().display_info()
+        print(f"Tvar hlavy: {self.head_shape}")
+
+
+class Washer(Fastener):
+    def __init__(self, name, diameter, material, washer_type=None,
+                 quantity=1, application=None):
+
+        super().__init__(
+            name=name,
+            category="Podložka",
+            diameter=diameter,
+            length=None,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
+
+        self.washer_type = washer_type      #plochá, pružná, zajišťovací…
+
+    def display_info(self):
+        super().display_info()
+        print(f"Typ podložky: {self.washer_type}")
+
+
+#class Screw, O-ring, Rivet, Pin, Clip...
+
+
+class Item(StockItem): # Třída pro reprezentaci ostatních součástí
+
+    def __init__(self, name, category, application, quantity=1, material=None, diameter=None, length=None):
+        
+        super().__init__(name, category, quantity, application, material, diameter, length)
+
+
+class Stock(Item): # Třída pro reprezentaci polotovarů a materiálů
+
+    def __init__(self, name,  material, quantity=1, diameter=None,
+                  length=None, width=None, height=None, thickness=None):
+        
+        super().__init__(
+            name=name, 
+            category="Polotovar", 
+            quantity=quantity, 
+            application=None, 
+            material=material, 
+            diameter=diameter, 
+            length=length
+            )
+
+        self.width = width
+        self.height = height
+        self.thickness = thickness
+
+    def display_info(self):
+        super().display_info()
+        print(f"Šířka: {self.width} mm")
+        print(f"Výška: {self.height} mm")
+        print(f"Tloušťka: {self.thickness} mm")
+
+
+#class Drillbit, Abrasive, Machining...
+
+
+class StorageLocation: # Sjednocená třída pro skladovací místa
+
+    def __init__(self, position, description,
+                 x_coordinate=None, y_coordinate=None):
+
+        self.position = position
+        self.description = description
         self.x_coordinate = x_coordinate
         self.y_coordinate = y_coordinate
 
-    def display_info(self):
-        print(f"Umístění: {self.location}")
-        print(f"Umístění v X: {self.x_coordinate}")
-        print(f"Umístění v Y: {self.y_coordinate}")
+#    def display_info(self):                                #nahrazeno self.__str__() metodou
+#        print(f"Kde: {self.position}")
+#        print(f"Popis: {self.description}")
+#        print(f"Souřadnice X: {self.x_coordinate}")
+#        print(f"Souřadnice Y: {self.y_coordinate}")
 
+    def __str__(self):  
 
-location_1 = FastenerLocation(location="Stodola 1", x_coordinate=10, y_coordinate=5)
-location_1.display_info()
-
-
-class Item: # Třída pro reprezentaci ostatních součástí
-
-    def __init__(self, name, application):
-        self.name = name
-        self.application = application
-        self.location = None
-
-    def add_item(self, item):
-        self.items.append(item)
-
-    def remove_item(self, item):
-        if item in self.items:
-            self.items.remove(item)
-        else:
-            print("Chyba: Součást nebyla nalezena.")
-
-    def display_info(self):
-        print(f"Název: {self.name}")
-        print(f"Použití: {self.application}")
-
-carburetor = Item(name="Karburátor", application="Motocykl Jawa 350")
-carburetor.display_info()
-
-class ItemLocation: # Třída pro reprezentaci skladovacího místa pro ostatní součásti
-
-    def __init__(self, location, description):
-
-        self.location = location
-        self.description = description
-
-    def display_info(self):
-        print(f"Umístění: {self.location}")
-        print(f"Popis: {self.description}")
-
-location_1 = ItemLocation(location="Stodola", description="Regál A, police 1")
-location_2 = ItemLocation("Koňská", "Regál A, police 1")
+            return (
+                f"Kde: {self.position}, "
+                f"{self.description}, "
+                f"X: {self.x_coordinate}, "
+                f"Y: {self.y_coordinate}"
+            )
 
 
 class Inventory: # Třída pro správu inventáře a skladovacích míst
@@ -131,95 +187,71 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
         self.fasteners = []
         self.items = []
-        self.fastenerslocation = []
-        self.itemslocation = []
+        self.locations = []
 
 
+    # Pridani/ odstraneni skladovaciho mista
+    def add_location(self, location):
 
-    # Pridani skladovaciho mista - fasteners, locations
-    def add_fastenerslocation(self, location,):
+        if location in self.locations:
+            print("Skladovaci misto uz existuje.")
+            return
+    
+        self.locations.append(location)
 
-        self.fastenerslocation.append(location)
-
-    def add_itemslocation(self, location):
-
-        self.itemslocation.append(location)
-
+    def remove_location(self, location):
 
 
-    # Pridani soucasti - fasteners, items
+        if location not in self.locations:
+            print("Skladovaci misto nebylo nalezeno.")
+            return
+
+        for fastener in self.fasteners:
+            if fastener.location is location:
+                print("Misto je stale pouzivano.")
+                return
+
+        for item in self.items:
+            if item.location is location:
+                print("Misto je stale pouzivano.")
+                return
+
+        if location in self.locations:
+            self.locations.remove(location)
+
+
+    # Pridani/ odstraneni soucasti
     def add_fastener(self, fastener, location):
 
-        if location not in self.fastenerslocation:
+        if location not in self.locations:
             print("Chyba: Skladovaci misto neexistuje.")
             return
 
         fastener.location = location
         self.fasteners.append(fastener)
 
+    def remove_fastener(self, fastener):
+
+        if fastener in self.fasteners:
+            self.fasteners.remove(fastener) 
+        else:
+            print("Chyba: Položka nebyla nalezena v inventáři.")
+
     def add_item(self, item, location):
 
-        if location not in self.itemslocation:
+        if location not in self.locations:
             print("Chyba: Skladovaci misto neexistuje.")
             return
 
         item.location = location
         self.items.append(item)
 
-    # Vyhledavani podle nazvu
-    def search_by_name(self, name):
+    def remove_item(self, item):
+        if item in self.items:
+            self.items.remove(item)
+        else:
+            print("Chyba: Položka nebyla nalezena v inventáři.")
 
-        results = []
-
-        for fastener in self.fasteners:
-            if name.lower() in fastener.name.lower():
-                results.append(fastener)
-
-        for item in self.items:
-            if name.lower() in item.name.lower():
-                results.append(item)
-
-        return results
-
-
-    # Filtrovani podle prumeru
-    #def search_by_diameter(self, diameter):
-
-    #    results = []
-
-    #    for fastener in self.fasteners:
-    #        if fastener.diameter == diameter:
-    #            results.append(fastener)
-
-    #    return results
-
-    # Kombinovane filtrovani
-    def search(self, name=None, diameter=None,
-               length=None, material=None):
-
-        results = []
-
-        for fastener in self.fasteners:
-
-            if name is not None:
-                if name.lower() not in fastener.name.lower():
-                    continue
-
-            if diameter is not None:
-                if fastener.diameter != diameter:
-                    continue
-
-            if length is not None:
-                if fastener.length != length:
-                    continue
-
-            if material is not None:
-                if fastener.material.lower() != material.lower():
-                    continue
-
-            results.append(fastener)
-
-        return results
 
     # Presun soucasti
     def move_fastener(self, fastener, new_location):
@@ -228,7 +260,7 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
             print("Soucast neni evidovana ve skladu.")
             return
 
-        if new_location not in self.fastenerslocation:
+        if new_location not in self.locations:
             print("Nove skladovaci misto neexistuje.")
             return
 
@@ -237,28 +269,138 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
     def move_item(self, item, new_location):
 
         if item not in self.items:
-            print("Soucast neni evidovana ve skladu.")
+            print("Položka neni evidovana ve skladu.")
             return
 
-        if new_location not in self.itemslocation:
+        if new_location not in self.locations:
             print("Nove skladovaci misto neexistuje.")
             return
 
         item.location = new_location
 
+
+    # Vyhledavani podle nazvu
+#    def search_by_name(self, name):
+#
+#        results = []
+#
+#        for item in self.fasteners:
+#            if name.lower() in item.name.lower():
+#                results.append(item)
+#
+#        return results
+
+    # Filtrovani podle prumeru
+    #def search_by_diameter(self, diameter):
+
+        #results = []
+
+    #    for fastener in self.fasteners:
+    #        if fastener.diameter == diameter:
+    #            results.append(fastener)
+
+    #    return results
+
+    # Kombinovane filtrovani
+    #def search(self, name=None, diameter=None,
+    #           length=None, material=None):
+#
+    #    results = []
+#
+    #    for item in self.fasteners:
+#
+    #        if name is not None:
+    #            if name.lower() not in item.name.lower():
+    #                continue
+#
+    #        if diameter is not None:
+    #            if item.diameter != diameter:
+    #                continue
+#
+    #        if length is not None:
+    #            if item.length != length:
+    #                continue
+#
+    #        if material is not None:
+    #            if item.material.lower() != material.lower():
+    #                continue
+#
+    #        results.append(item)
+#
+    #    return results
+
+
     # Vypis celeho skladu
     def display_inventory(self):
-    
+
         print("SPOJOVACÍ MATERIÁL")
-    
+
         for fastener in self.fasteners:
             print("----------------------")
             fastener.display_info()
-            print(f"Umístění: {fastener.location.location}")
-    
+            print(f"Umístění: {fastener.location}")
+
         print("\nOSTATNÍ SOUČÁSTI")
-    
+
         for item in self.items:
             print("----------------------")
             item.display_info()
-            print(f"Umístění: {item.location.location}")
+            print(f"Umístění: {item.location}")
+
+
+
+####TESTOVANI####
+
+# Vytvoreni skladu
+inventory = Inventory()
+
+# Skladovaci mista
+prosrouby = StorageLocation("Garáž", "Regál A", 10, 5)
+prodily = StorageLocation("Koňská", "Regal B, police 1")
+
+inventory.add_location(prosrouby)
+inventory.add_location(prodily)
+
+# Spojovaci material
+m8_40_88 = Bolt(name="Šroub M8x40", diameter=8, length=40,
+                    material="Ocel 8.8", quantity=150,head_type="šestihranná")
+m15_55_109 = Bolt(name="Šroub M15x55", diameter=15, length=55,
+                      material="Ocel 10.9", quantity=30, application="Traktor 120248",drive_type="Plochá drážka")
+
+# Ostatni soucast
+carburetor = Item(name="Karburátor", category="Náhradní díly", application="Motocykl Jawa 350")
+carburetor_zetor = Item(name="Karburátor Zetor", category="Náhradní díly", application="Traktor Zetor 120248", quantity=2)
+d20_50_steel = Stock(name="Kulatina D20x50", material="Ocel", quantity=5, diameter=20, length=50)
+l20_30_800 = Stock(name="L profil 20x30x800", material="Hliník", quantity=3, length=800, width=20, height=30)
+
+# Pridani do skladu
+inventory.add_fastener(m8_40_88, prosrouby)
+inventory.add_fastener(m15_55_109, prosrouby)
+inventory.add_item(carburetor, prodily)
+inventory.add_item(carburetor_zetor, prodily)
+inventory.add_item(d20_50_steel, prodily)
+inventory.add_item(l20_30_800, prodily)
+
+# Test
+m8_40_88.display_info()
+print(m8_40_88.location)        
+print("-----------------------")
+m15_55_109.display_info()
+print(m15_55_109.location.position) 
+print("-----------------------")
+carburetor.display_info()
+print(carburetor.location)
+print("-----------------------")
+carburetor_zetor.display_info()
+print(carburetor_zetor.location.position)
+print("-----------------------")
+inventory.display_inventory()
+
+print("-----------------------")
+print("-----------------------")
+
+inventory.move_item(carburetor, prosrouby)
+inventory.remove_fastener(m15_55_109)
+m8_40_88.remove_stock(20)
+carburetor_zetor.add_stock(3)
+inventory.display_inventory()
