@@ -90,9 +90,9 @@ location_1.display_info()
 class Item: # Třída pro reprezentaci ostatních součástí
 
     def __init__(self, name, application):
-        self.items = []
         self.name = name
         self.application = application
+        self.location = None
 
     def add_item(self, item):
         self.items.append(item)
@@ -103,22 +103,25 @@ class Item: # Třída pro reprezentaci ostatních součástí
         else:
             print("Chyba: Součást nebyla nalezena.")
 
-    def display_inventory(self):
-        for item in self.items:
-            item.display_info()
-            print("--------------------")
+    def display_info(self):
+        print(f"Název: {self.name}")
+        print(f"Použití: {self.application}")
 
 carburetor = Item(name="Karburátor", application="Motocykl Jawa 350")
+<<<<<<< Updated upstream
 carburetor.display_inventory()
+=======
+carburetor.display_info()
+>>>>>>> Stashed changes
 
 class ItemLocation: # Třída pro reprezentaci skladovacího místa pro ostatní součásti
 
-  def __init__(self, location, description):
+    def __init__(self, location, description):
 
         self.location = location
         self.description = description
 
-def display_info(self):
+    def display_info(self):
         print(f"Umístění: {self.location}")
         print(f"Popis: {self.description}")
 
@@ -186,13 +189,19 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
     # Filtrovani podle prumeru
     #def search_by_diameter(self, diameter):
 
-        results = []
+    #    results = []
 
+<<<<<<< Updated upstream
         for fastener in self.fasteners:
             if fastener.diameter == diameter:
                 results.append(fastener)
+=======
+    #    for fastener in self.fasteners:
+    #        if fastener.diameter == diameter:
+    #            results.append(fastener)
+>>>>>>> Stashed changes
 
-        return results
+    #    return results
 
     # Kombinovane filtrovani
     def search(self, name=None, diameter=None,
@@ -249,9 +258,17 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
     # Vypis celeho skladu
     def display_inventory(self):
-
-        for item in self.fasteners:
-
+    
+        print("SPOJOVACÍ MATERIÁL")
+    
+        for fastener in self.fasteners:
+            print("----------------------")
+            fastener.display_info()
+            print(f"Umístění: {fastener.location.location}")
+    
+        print("\nOSTATNÍ SOUČÁSTI")
+    
+        for item in self.items:
             print("----------------------")
             item.display_info()
-            print(f"Skladovaci misto: {item.location.code}")
+            print(f"Umístění: {item.location.location}")
