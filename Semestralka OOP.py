@@ -1,111 +1,158 @@
 #1#
+class StockItem: # Rodičovská třída pro všechny skladované součásti
+   
 
-class Fastener: # Třída pro reprezentaci spojovacích prvků
+    def __init__(self, name, category, quantity=1,
+                 application=None, material=None,
+                 diameter=None, length=None):
+
+        self.name = name
+        self.category = category        # Kategorie součástí (např. šroub, matice, podložka, polotovar, náhradní díl)
+        self.quantity = quantity
+        self.application = application
+        self.material = material
+        self.diameter = diameter
+        self.length = length
+        self.location = None
+
+    def add_stock(self, amount):
+        if amount <= 0:
+            print("Chyba: Množství musí být kladné.")
+            return
+
+        self.quantity += amount
+
+    def remove_stock(self, amount):
+        if amount <= 0:
+            print("Chyba: Množství musí být kladné.")
+            return
+
+        if amount > self.quantity:
+            print("Chyba: Nedostatečné skladové množství.")
+            return
+
+        self.quantity -= amount
+
+    def display_info(self):
+        print(f"Název: {self.name}")
+        print(f"Kategorie: {self.category}")
+        print(f"Množství: {self.quantity} ks")
+        print(f"Použití: {self.application}")
+        print(f"Materiál: {self.material}")
+        print(f"Průměr: {self.diameter} mm")
+        print(f"Délka: {self.length} mm")
+
+
+class Fastener(StockItem): # Třída pro reprezentaci spojovacích prvků
 
     def __init__(self, name, category, diameter,
                  length, material, quantity=1, application=None):
 
-        self.name = name
-        self.category = category
-        self.diameter = diameter
-        self.length = length
-        self.material = material
-        self.quantity = quantity
-        self.application = application
-        self.location = None
+        super().__init__(name, category, quantity, application, material, diameter, length)
 
-    def add_stock(self, amount):
-        if amount <= 0:
-            print("Chyba: Množství musí být kladné.")
-            return
 
-        self.quantity += amount
+class Bolt(Fastener):
+    def __init__(self, name, diameter, length, material,
+                 head_type=None, drive_type=None, quantity=1, application=None):
 
-    def remove_stock(self, amount):
-        if amount <= 0:
-            print("Chyba: Množství musí být kladné.")
-            return
+        super().__init__(
+            name=name,
+            category="Šroub",
+            diameter=diameter,
+            length=length,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
 
-        if amount > self.quantity:
-            print("Chyba: Nedostatečné skladové množství.")
-            return
-
-        self.quantity -= amount
+        self.head_type = head_type      #šestihranná, válcová, zápustná…
+        self.drive_type = drive_type    #křížová, plochá, imbusová, torx…
 
     def display_info(self):
-        print(f"Název: {self.name}")
-        print(f"Kategorie: {self.category}")
-        print(f"Průměr: {self.diameter} mm")
-        print(f"Délka: {self.length} mm")
-        print(f"Materiál: {self.material}")
-        print(f"Množství: {self.quantity} ks")
-        print(f"Použití: {self.application}")
+        super().display_info()
+        print(f"Typ hlavy: {self.head_type}")
+        print(f"Typ drážky: {self.drive_type}")
 
 
-##class FastenerLocation: # Třída pro reprezentaci skladovacího místa pro spojovací prvky
-#
-#    def __init__(self, location, x_coordinate, y_coordinate):
-#
-#        self.location = location
-#        self.x_coordinate = x_coordinate
-#        self.y_coordinate = y_coordinate
-#
-#    def display_info(self):
-#        print(f"Umístění: {self.location}")
-#        print(f"Umístění v X: {self.x_coordinate}")
-#        print(f"Umístění v Y: {self.y_coordinate}")
+class Nut(Fastener):
+    def __init__(self, name, diameter, material, head_shape=None,
+                 quantity=1, application=None):
+
+        super().__init__(
+            name=name,
+            category="Matice",
+            diameter=diameter,
+            length=None,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
+
+        self.head_shape = head_shape      #šestihranná, čtyřhranná, uzavřená…
+
+    def display_info(self):
+        super().display_info()
+        print(f"Tvar hlavy: {self.head_shape}")
 
 
-class Item: # Třída pro reprezentaci ostatních součástí
+class Washer(Fastener):
+    def __init__(self, name, diameter, material, washer_type=None,
+                 quantity=1, application=None):
+
+        super().__init__(
+            name=name,
+            category="Podložka",
+            diameter=diameter,
+            length=None,
+            material=material,
+            quantity=quantity,
+            application=application
+        )
+
+        self.washer_type = washer_type      #plochá, pružná, zajišťovací…
+
+    def display_info(self):
+        super().display_info()
+        print(f"Typ podložky: {self.washer_type}")
+
+
+#class Screw, O-ring, Rivet, Pin, Clip...
+
+
+class Item(StockItem): # Třída pro reprezentaci ostatních součástí
 
     def __init__(self, name, category, application, quantity=1, material=None, diameter=None, length=None):
         
-        self.name = name
-        self.category = category
-        self.application = application
-        self.quantity = quantity
-        self.material = material
-        self.diameter = diameter
-        self.length = length
-        self.location = None
+        super().__init__(name, category, quantity, application, material, diameter, length)
 
 
-    def add_stock(self, amount):
-        if amount <= 0:
-            print("Chyba: Množství musí být kladné.")
-            return
+class Stock(Item): # Třída pro reprezentaci polotovarů a materiálů
 
-        self.quantity += amount
+    def __init__(self, name,  material, quantity=1, diameter=None,
+                  length=None, width=None, height=None, thickness=None):
+        
+        super().__init__(
+            name=name, 
+            category="Polotovar", 
+            quantity=quantity, 
+            application=None, 
+            material=material, 
+            diameter=diameter, 
+            length=length
+            )
 
-    def remove_stock(self, amount):
-        if amount <= 0:
-            print("Chyba: Množství musí být kladné.")
-            return
-
-        if amount > self.quantity:
-            print("Chyba: Nedostatečné skladové množství.")
-            return
-
-        self.quantity -= amount
-
+        self.width = width
+        self.height = height
+        self.thickness = thickness
 
     def display_info(self):
-        print(f"Název: {self.name}")
-        print(f"Kategorie: {self.category}")
-        print(f"Použití: {self.application}")
-        print(f"Množství: {self.quantity} ks")
+        super().display_info()
+        print(f"Šířka: {self.width} mm")
+        print(f"Výška: {self.height} mm")
+        print(f"Tloušťka: {self.thickness} mm")
 
 
-##class ItemLocation: # Třída pro reprezentaci skladovacího místa pro ostatní součásti
-#
-#    def __init__(self, location, description):
-#
-#        self.location = location
-#        self.description = description
-#
-#    def display_info(self):
-#            print(f"Umístění: {self.location}")
-#            print(f"Popis: {self.description}")
+#class Drillbit, Abrasive, Machining...
 
 
 class StorageLocation: # Sjednocená třída pro skladovací místa
@@ -315,20 +362,24 @@ inventory.add_location(prosrouby)
 inventory.add_location(prodily)
 
 # Spojovaci material
-m8_40_88 = Fastener(name="Šroub M8x40", category="Šroub", diameter=8, length=40,
-                    material="Ocel 8.8", quantity=150)
-m15_55_109 = Fastener(name="Šroub M15x55", category="Šroub", diameter=15, length=55,
-                      material="Ocel 10.9", quantity=30, application="Traktor 120248")
+m8_40_88 = Bolt(name="Šroub M8x40", diameter=8, length=40,
+                    material="Ocel 8.8", quantity=150,head_type="šestihranná")
+m15_55_109 = Bolt(name="Šroub M15x55", diameter=15, length=55,
+                      material="Ocel 10.9", quantity=30, application="Traktor 120248",drive_type="Plochá drážka")
 
 # Ostatni soucast
 carburetor = Item(name="Karburátor", category="Náhradní díly", application="Motocykl Jawa 350")
 carburetor_zetor = Item(name="Karburátor Zetor", category="Náhradní díly", application="Traktor Zetor 120248", quantity=2)
+d20_50_steel = Stock(name="Kulatina D20x50", material="Ocel", quantity=5, diameter=20, length=50)
+l20_30_800 = Stock(name="L profil 20x30x800", material="Hliník", quantity=3, length=800, width=20, height=30)
 
 # Pridani do skladu
 inventory.add_fastener(m8_40_88, prosrouby)
 inventory.add_fastener(m15_55_109, prosrouby)
 inventory.add_item(carburetor, prodily)
 inventory.add_item(carburetor_zetor, prodily)
+inventory.add_item(d20_50_steel, prodily)
+inventory.add_item(l20_30_800, prodily)
 
 # Test
 m8_40_88.display_info()
@@ -350,5 +401,6 @@ print("-----------------------")
 
 inventory.move_item(carburetor, prosrouby)
 inventory.remove_fastener(m15_55_109)
-
+m8_40_88.remove_stock(20)
+carburetor_zetor.add_stock(3)
 inventory.display_inventory()
