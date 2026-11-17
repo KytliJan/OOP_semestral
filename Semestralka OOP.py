@@ -108,11 +108,7 @@ class Item: # Třída pro reprezentaci ostatních součástí
         print(f"Použití: {self.application}")
 
 carburetor = Item(name="Karburátor", application="Motocykl Jawa 350")
-<<<<<<< Updated upstream
-carburetor.display_inventory()
-=======
 carburetor.display_info()
->>>>>>> Stashed changes
 
 class ItemLocation: # Třída pro reprezentaci skladovacího místa pro ostatní součásti
 
@@ -191,15 +187,9 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
     #    results = []
 
-<<<<<<< Updated upstream
-        for fastener in self.fasteners:
-            if fastener.diameter == diameter:
-                results.append(fastener)
-=======
     #    for fastener in self.fasteners:
     #        if fastener.diameter == diameter:
     #            results.append(fastener)
->>>>>>> Stashed changes
 
     #    return results
 
