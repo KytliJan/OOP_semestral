@@ -3,7 +3,7 @@
 # Dalším krokem bych navrhoval rozšířit model o dědičnost a různé druhy spojovacího materiálu (šrouby, matice, podložky, závitové tyče),
 rotože právě tam se dá objektové programování využít opravdu zajímavým způsobem.
 
-
+### Kouknout na použití binary tree pro vyhledávání: možná lepší?
 
 ## semestralka OOP ##
 #Vytvoření knihovny spojovacích prvků pro jednoduché vyhledávání ve skladišti.

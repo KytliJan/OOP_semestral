@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skladový systém</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Skladový systém</h1>
+    </header>
+
+    <main>
+
+        <h2>Seznam skladových položek</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Název</th>
+                    <th>Kategorie</th>
+                    <th>Materiál</th>
+                    <th>Typ</th>
+                    <th>Umístění a množství</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.material or "-" }}</td>
+                    <td>{{ item.type }}</td>
+
+                    <td>
+                        {% for balance in item.balances %}
+                            <strong>{{ balance.position }}</strong>:
+                            {{ balance.quantity }} ks
+                            <br>
+                        {% else %}
+                            Bez skladových zásob
+                        {% endfor %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        Zatím nejsou evidovány žádné položky.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </main>
+
+</body>
+</html>
+
