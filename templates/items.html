@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skladované položky</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Skladované položky</h1>
+    </header>
+
+    <main>
+
+        <nav class="main-navigation">
+            <a href="{{ url_for('index') }}" class="nav-button">
+                Přidání položek
+            </a>
+
+            <a href="{{ url_for('locations_page') }}" class="nav-button">
+                Skladovací místa
+            </a>
+        </nav>
+
+        <section>
+
+            <h2>Filtrování skladových položek</h2>
+
+            <form method="GET" action="{{ url_for('items_page') }}"
+                  class="filter-form">
+
+                <div class="filter-field">
+                    <label for="name">Název:</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ name }}"
+                        placeholder="Zadejte název"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="category">Kategorie:</label>
+                    <select id="category" name="category">
+                        <option value="">Všechny kategorie</option>
+
+                        <option value="Šroub"
+                            {% if category == "Šroub" %}selected{% endif %}>
+                            Šroub
+                        </option>
+
+                        <option value="Matice"
+                            {% if category == "Matice" %}selected{% endif %}>
+                            Matice
+                        </option>
+
+                        <option value="Podložka"
+                            {% if category == "Podložka" %}selected{% endif %}>
+                            Podložka
+                        </option>
+
+                        <option value="Polotovar"
+                            {% if category == "Polotovar" %}selected{% endif %}>
+                            Polotovar
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="material">Materiál:</label>
+
+                    <select id="material" name="material">
+                        <option value="">Všechny materiály</option>
+                    
+                        {% for mat in materials %}
+                            <option value="{{ mat }}"
+                                {% if material == mat %}selected{% endif %}>
+                                {{ mat }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="diameter">Průměr [mm]:</label>
+                    <input
+                        type="number"
+                        id="diameter"
+                        name="diameter"
+                        min="0"
+                        step="any"
+                        value="{{ diameter }}"
+                        placeholder="Např. 8"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="position">Regál:</label>
+                    <select id="position" name="position">
+                        <option value="">Všechny regály</option>
+
+                        <option value="Regál A"
+                            {% if position == "Regál A" %}selected{% endif %}>
+                            Regál A
+                        </option>
+
+                        <option value="Regál B"
+                            {% if position == "Regál B" %}selected{% endif %}>
+                            Regál B
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-buttons">
+                    <button type="submit" class="nav-button">
+                        Filtrovat
+                    </button>
+
+                    <a href="{{ url_for('items_page') }}"
+                       class="nav-button">
+                        Zrušit filtry
+                    </a>
+                </div>
+
+            </form>
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+            <p>
+                Počet nalezených položek: <strong>{{ result_count }}</strong>
+            </p>
+
+        </section>
+
+        <section>
+
+            <h2>Seznam skladových položek</h2>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Název</th>
+                            <th>Kategorie</th>
+                            <th>Materiál</th>
+                            <th>Typ</th>
+                            <th>Umístění a množství</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+
+                            <tr>
+                                <td>{{ item.id }}</td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.category }}</td>
+                                <td>{{ item.material or "-" }}</td>
+                                <td>{{ item.type }}</td>
+
+                                <td>
+                                    {% for balance in item.balances %}
+
+                                        <strong>
+                                            {{ balance.position }}
+                                            – X: {{ balance.x_coordinate|int }},
+                                            Y: {{ balance.y_coordinate|int }}
+                                        </strong>:
+
+                                        {{ balance.quantity }} ks
+
+                                        <br>
+
+                                    {% else %}
+
+                                        Bez skladových zásob
+
+                                    {% endfor %}
+                                </td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6">
+                                    Nebyly nalezeny žádné položky.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

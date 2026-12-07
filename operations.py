@@ -11,39 +11,16 @@ from models import (StorageLocation, StockItem, StockBalance, LocationsTable, Ba
 # =====================================
 
 
-def add_location(position, description=None,
-                 x_coordinate=None, y_coordinate=None):
-  
-    with SessionLocal() as session:
-
-        existing_location = session.scalar( # Kontrola, zda už místo se stejnou pozicí neexistuje
-            select(StorageLocation).where(
-                LocationsTable.c.position == position
-            )
-        )
-        if existing_location:
-            print("Chyba: Skladovací místo již existuje.")
-            return None
-
-        location = StorageLocation(
-            position=position,
-            description=description,
-            x_coordinate=x_coordinate,
-            y_coordinate=y_coordinate
-        )
-
-        session.add(location)
-        session.commit()
-
-        return location.id
-
-
 def get_locations(): #Vrátí seznam všech skladovacích míst
 
     with SessionLocal() as session:
 
         locations = session.scalars(
-            select(StorageLocation).order_by(LocationsTable.c.position)
+            select(StorageLocation).order_by(
+                LocationsTable.c.position,
+                LocationsTable.c.x_coordinate,
+                LocationsTable.c.y_coordinate
+            )
         ).all()
 
         return [
@@ -248,11 +225,13 @@ def get_stock_items():
                 item_data["balances"].append({
                     "location_id": balance.location_id,
                     "position": balance.location.position
-                                  if balance.location is not None
-                                    else None,
+                                if balance.location is not None else None,
                     "description": balance.location.description
-                                    if balance.location is not None
-                                    else None,
+                                   if balance.location is not None else None,
+                    "x_coordinate": balance.location.x_coordinate
+                                    if balance.location is not None else None,
+                    "y_coordinate": balance.location.y_coordinate
+                                    if balance.location is not None else None,
                     "quantity": balance.quantity
                 })
 

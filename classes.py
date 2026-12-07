@@ -281,27 +281,89 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
         item.location = new_location
 
 
-    # Vyhledavani podle nazvu
-#    def search_by_name(self, name):
-#
-#        results = []
-#
-#        for item in self.fasteners:
-#            if name.lower() in item.name.lower():
-#                results.append(item)
-#
-#        return results
 
-    # Filtrovani podle prumeru
-    #def search_by_diameter(self, diameter):
+    # Vyhledávání podle názvu
+    def search_by_name(self, items, name):
+        """Vyhledá položky podle části názvu."""
+        if not name:
+            return items
 
-        #results = []
+        return [
+            item for item in items
+            if name.lower() in item["name"].lower()
+        ]
 
-    #    for fastener in self.fasteners:
-    #        if fastener.diameter == diameter:
-    #            results.append(fastener)
+    # Filtrování podle průměru
+    def search_by_diameter(self, items, diameter):
+        """Vyhledá položky podle průměru."""
+        if diameter is None or diameter == "":
+            return items
 
-    #    return results
+        diameter = float(diameter)
+
+        return [
+            item for item in items
+            if item["diameter"] is not None
+            and float(item["diameter"]) == diameter
+        ]
+
+    # Kombinované filtrování
+    def search(
+        self,
+        items,
+        name=None,
+        category=None,
+        material=None,
+        diameter=None,
+        position=None
+    ):
+        """Filtruje skladové položky podle zadaných parametrů."""
+
+        results = items
+
+        # Filtrování podle názvu
+        if name:
+            results = [
+                item for item in results
+                if name.lower() in item["name"].lower()
+            ]
+
+        # Filtrování podle kategorie
+        if category:
+            results = [
+                item for item in results
+                if item["category"] == category
+            ]
+
+        # Filtrování podle materiálu
+        if material:
+            results = [
+                item for item in results
+                if item["material"]
+                and item["material"].lower() == material.lower()
+            ]
+
+        # Filtrování podle průměru
+        if diameter is not None and diameter != "":
+            diameter = float(diameter)
+
+            results = [
+                item for item in results
+                if item["diameter"] is not None
+                and float(item["diameter"]) == diameter
+            ]
+
+        # Filtrování podle regálu
+        if position:
+            results = [
+                item for item in results
+                if any(
+                    balance["position"] == position
+                    for balance in item["balances"]
+                )
+            ]
+
+        return results
 
     # Kombinovane filtrovani
     #def search(self, name=None, diameter=None,

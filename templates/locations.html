@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skladovací místa</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Skladovací místa</h1>
+    </header>
+
+    <main>
+
+        <nav class="main-navigation">
+            <a href="{{ url_for('index') }}" class="nav-button">
+                Přidání položek
+            </a>
+
+            <a href="{{ url_for('items_page') }}" class="nav-button">
+                Skladované položky
+            </a>
+        </nav>
+
+        <section>
+            <h2>Přehled regálů</h2>
+
+            {% if locations %}
+
+                {% for rack_name, rack_locations in
+                    locations|groupby("position") %}
+
+                    <div class="rack-section">
+
+                        <h3>{{ rack_name }}</h3>
+
+                        <div class="rack-grid">
+
+                            {% for location in rack_locations %}
+
+                                <div class="storage-cell">
+                                    <strong>
+                                        X: {{ location.x_coordinate|int }}
+                                    </strong>
+
+                                    <span>
+                                        Y: {{ location.y_coordinate|int }}
+                                    </span>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Nejsou vytvořena žádná skladovací místa.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

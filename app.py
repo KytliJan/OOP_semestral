@@ -2,9 +2,9 @@
 from flask import Flask, render_template, request, redirect, url_for
 
 from database import create_database
-from operations import get_stock_items, get_locations, add_location, add_stock_items
+from operations import get_stock_items, get_locations, add_stock_items
 from models import Bolt, Nut, Washer, Stock
-
+from classes import Inventory
 
 app = Flask(__name__)
 
@@ -30,32 +30,79 @@ def index():
     )
 
 
-@app.route("/locations/add", methods=["POST"])
-def add_location_route(): # Zpracuje formulář pro vytvoření skladovacího místa
 
-    position = request.form.get("position", "").strip()
-    description = request.form.get("description", "").strip()
+@app.route("/locations")
+def locations_page():
+    """Stránka se seznamem skladovacích míst."""
 
-    # Kontrola povinného názvu skladovacího místa
-    if not position:
-        return redirect(
-            url_for("index", error="Zadejte název skladovacího místa.")
-        )
+    locations = get_locations()
 
-    # Přidání místa pomocí funkce z operations.py
-    location_id = add_location(
-        position=position,
-        description=description or None,
+    return render_template(
+        "locations.html",
+        locations=locations
     )
 
-    # Funkce add_location vrací None, pokud místo již existuje
-    if location_id is None:
-        return redirect(
-            url_for("index", error="Skladovací místo již existuje.")
+
+@app.route("/items")
+def items_page():
+    """Stránka se seznamem a filtrováním skladových položek."""
+
+    # Načtení položek z databáze
+    items = get_stock_items()
+
+    # Vytvoření objektu pro filtrování
+    inventory = Inventory()
+
+    # Načtení hodnot z filtračního formuláře
+    name = request.args.get("name", "").strip()
+    category = request.args.get("category", "").strip()
+    material = request.args.get("material", "").strip()
+    diameter = request.args.get("diameter", "").strip()
+    position = request.args.get("position", "").strip()
+
+    # Prázdné hodnoty převedeme na None
+    name = name or None
+    category = category or None
+    material = material or None
+    diameter = diameter or None
+    position = position or None
+
+    error = None
+
+    try:
+        # Filtrování položek pomocí třídy Inventory
+        filtered_items = inventory.search(
+            items=items,
+            name=name,
+            category=category,
+            material=material,
+            diameter=diameter,
+            position=position
         )
 
-    return redirect(
-        url_for("index", message="Skladovací místo bylo úspěšně vytvořeno.")
+    except ValueError:
+        filtered_items = []
+        error = "Průměr musí být zadán jako platné číslo."
+
+    materials = [
+        "Ocel",
+        "Nerezová ocel",
+        "Hliník",
+        "Mosaz",
+        "Plast"
+    ]
+
+    return render_template(
+        "items.html",
+        items=filtered_items,
+        name=name or "",
+        category=category or "",
+        material=material or "",
+        diameter=diameter or "",
+        position=position or "",
+        materials=materials,
+        error=error,
+        result_count=len(filtered_items)
     )
 
 

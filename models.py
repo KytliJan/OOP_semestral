@@ -20,8 +20,15 @@ LocationsTable = Table(
     Column("id", Integer, primary_key=True),
     Column("position", String(100), nullable=False),
     Column("description", String(250)),
-    Column("x_coordinate", Float, nullable=True),
-    Column("y_coordinate", Float, nullable=True)
+    Column("x_coordinate", Float, nullable=False),
+    Column("y_coordinate", Float, nullable=False),
+
+UniqueConstraint(
+        "position",
+        "x_coordinate",
+        "y_coordinate",
+        name="unique_storage_position"
+    )
 )
 
 

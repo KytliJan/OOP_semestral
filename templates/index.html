@@ -27,34 +27,19 @@
             <p class="error-message">{{ error }}</p>
         {% endif %}
 
-        <section>
-            <h2>Přidání skladovacího místa</h2>
-
-            <form action="{{ url_for('add_location_route') }}" method="POST">
-
-                <label for="position">Název skladovacího místa:</label>
-                <input
-                    type="text"
-                    id="position"
-                    name="position"
-                    placeholder="Např. Regál C"
-                    required
-                >
-
-                <label for="description">Popis:</label>
-                <input
-                    type="text"
-                    id="description"
-                    name="description"
-                    placeholder="Např. Spojovací materiál"
-                >
-
-                <button type="submit">Přidat místo</button>
-
-            </form>
-        </section>
-
         
+        <nav class="main-navigation">
+        
+            <a href="{{ url_for('locations_page') }}" class="nav-button">
+                Skladovací místa
+            </a>
+        
+            <a href="{{ url_for('items_page') }}" class="nav-button">
+                Skladované položky
+            </a>
+        
+        </nav>
+
         
         <section class="section">
             <h2>Přidání skladových položek</h2>
@@ -144,7 +129,7 @@
                 
                     <div class="type-field" data-types="nut" hidden>
                         <label>Tvar matice</label>
-                        <input type="text" name="head_shape[]"d>
+                        <input type="text" name="head_shape[]">
                     </div>
                 
                     <div class="type-field" data-types="washer" hidden>
@@ -168,15 +153,23 @@
                            required>
                 </td>
             
-                <td>
-                    <select name="location_id[]" required>
-                        {% for location in locations %}
-                            <option value="{{ location.id }}">
-                                {{ location.position }}
+                
+                    <td>
+                        <select name="location_id[]" required>
+                            <option value="" selected disabled>
+                                Vyberte pozici
                             </option>
-                        {% endfor %}
-                    </select>
-                </td>
+                        
+                            {% for location in locations %}
+                                <option value="{{ location.id }}">
+                                    {{ location.position }}
+                                    – X: {{ location.x_coordinate|int }},
+                                    Y: {{ location.y_coordinate|int }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+
             
                 <td>
                     <button type="button" class="remove-row-button">
@@ -187,70 +180,6 @@
             </tr>
         
         </template>
-
-
-        
-        <section>
-            <h2>Seznam skladovacích míst</h2>
-
-            {% if locations %}
-                <ul>
-                    {% for location in locations %}
-                        <li>
-                            <strong>{{ location.position }}</strong>
-                            – {{ location.description or "Bez popisu" }}
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>Zatím nejsou vytvořena žádná skladovací místa.</p>
-            {% endif %}
-        </section>
-
-        <section>
-        <h2>Seznam skladových položek</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Název</th>
-                    <th>Kategorie</th>
-                    <th>Materiál</th>
-                    <th>Typ</th>
-                    <th>Umístění a množství</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for item in items %}
-                <tr>
-                    <td>{{ item.id }}</td>
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.category }}</td>
-                    <td>{{ item.material or "-" }}</td>
-                    <td>{{ item.type }}</td>
-
-                    <td>
-                        {% for balance in item.balances %}
-                            <strong>{{ balance.position }}</strong>:
-                            {{ balance.quantity }} ks
-                            <br>
-                        {% else %}
-                            Bez skladových zásob
-                        {% endfor %}
-                    </td>
-                </tr>
-
-                {% else %}
-                <tr>
-                    <td colspan="6">
-                        Zatím nejsou evidovány žádné položky.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
 
     </main>
 
