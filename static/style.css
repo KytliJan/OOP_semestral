@@ -35,3 +35,83 @@ th {
 tr:hover {
     background-color: #f5f8fa;
 }
+
+.success-message {
+    padding: 10px;
+    margin: 15px 0;
+    background-color: #d4edda;
+    color: #155724;
+    border-radius: 5px;
+}
+
+.error-message {
+    padding: 10px;
+    margin: 15px 0;
+    background-color: #f8d7da;
+    color: #721c24;
+    border-radius: 5px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+}
+
+form input {
+    padding: 8px;
+}
+
+form button {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.items-input-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+
+.items-input-table th,
+.items-input-table td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    vertical-align: top;
+}
+
+.items-input-table input,
+.items-input-table select {
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 90px;
+}
+
+.items-input-table .specification-cell {
+    min-width: 150px;
+}
+
+.type-field label {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.85em;
+}
+
+.type-field input {
+    margin-bottom: 5px;
+}
+
+#add-row-button,
+.remove-row-button {
+    margin: 8px 4px;
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}

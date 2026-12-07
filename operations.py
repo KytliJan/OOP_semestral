@@ -1,9 +1,9 @@
 # Zajišťuje komunikaci mezi webovou aplikací a databází – přidávání položek, správa množství, přesun zásob,načítání dat
 
-from sqlalchemy import select
+from sqlalchemy import select, inspect
 from sqlalchemy.orm import selectinload
 from database import SessionLocal
-from models import StorageLocation, StockItem, StockBalance, LocationsTable
+from models import (StorageLocation, StockItem, StockBalance, LocationsTable, BalancesTable)
 
 
 # =====================================
@@ -62,32 +62,115 @@ def get_locations(): #Vrátí seznam všech skladovacích míst
 # SPRÁVA SKLADOVÝCH POLOŽEK
 # =====================================
 
-def add_stock_item(item, location_id, quantity):
 
-    if not isinstance(quantity,int) or quantity <= 0:
-        raise ValueError("Množství musí být kladné.")
+def _add_stock_item_to_session(session, item, location_id, quantity):
+    """Přidá položku do otevřené databázové relace."""
+
+    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
+        raise ValueError("Množství musí být kladné celé číslo.")
+
+    location = session.get(StorageLocation, location_id)
+
+    if location is None:
+        raise ValueError("Skladovací místo nebylo nalezeno.")
+
+    # Zjištění atributů konkrétního typu položky
+    mapper = inspect(type(item))
+
+    comparison_fields = [
+        attribute.key
+        for attribute in mapper.column_attrs
+        if attribute.key != "id"
+    ]
+
+    # Vyhledání existující položky stejného typu
+    existing_items = session.scalars(select(StockItem)).all()
+
+    existing_item = None
+
+    for stored_item in existing_items:
+
+        if type(stored_item) is not type(item):
+            continue
+
+        if all(
+            getattr(stored_item, field, None)
+            == getattr(item, field, None)
+            for field in comparison_fields
+        ):
+            existing_item = stored_item
+            break
+
+    if existing_item is not None:
+
+        balance = session.scalar(
+            select(StockBalance).where(
+                StockBalance.stock_item_id == existing_item.id,
+                StockBalance.location_id == location_id,
+            )
+        )
+
+        if balance is not None:
+            balance.quantity += quantity
+
+        else:
+            new_balance = StockBalance(
+                item=existing_item,
+                location=location,
+                quantity=quantity,
+            )
+            session.add(new_balance)
+
+        return existing_item.id, True
+
+    # Nová položka
+    session.add(item)
+    session.flush()
+
+    new_balance = StockBalance(
+        item=item,
+        location=location,
+        quantity=quantity,
+    )
+
+    session.add(new_balance)
+
+    return item.id, False
+
+
+def add_stock_item(item, location_id, quantity):
+    """Přidá jednu položku a potvrdí změny."""
 
     with SessionLocal() as session:
 
-        location = session.get(StorageLocation, location_id)
-
-        if location is None:
-            raise ValueError("Skladovací místo nebylo nalezeno.")
-
-        session.add(item) # Přidání položky do databáze
-
-        session.flush() # Zápis položky, abychom získali její ID
-
-        balance = StockBalance( # Vytvoření záznamu o množství na daném místě
-            item=item,
-            location=location,
-            quantity=quantity
+        result = _add_stock_item_to_session(
+            session, item, location_id, quantity
         )
 
-        session.add(balance)
         session.commit()
 
-        return item.id
+        return result
+
+
+def add_stock_items(items):
+    """Přidá více položek v rámci jedné databázové transakce."""
+
+    with SessionLocal() as session:
+
+        results = []
+
+        for item, location_id, quantity in items:
+
+            result = _add_stock_item_to_session(
+                session, item, location_id, quantity
+            )
+
+            results.append(result)
+
+        # Potvrzení všech řádků najednou
+        session.commit()
+
+        return results
 
 
 def add_stock_to_location(item_id, location_id, quantity):

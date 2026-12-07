@@ -19,6 +19,195 @@
 
     <main>
 
+        {% if message %}
+            <p class="success-message">{{ message }}</p>
+        {% endif %}
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <section>
+            <h2>Přidání skladovacího místa</h2>
+
+            <form action="{{ url_for('add_location_route') }}" method="POST">
+
+                <label for="position">Název skladovacího místa:</label>
+                <input
+                    type="text"
+                    id="position"
+                    name="position"
+                    placeholder="Např. Regál C"
+                    required
+                >
+
+                <label for="description">Popis:</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    placeholder="Např. Spojovací materiál"
+                >
+
+                <button type="submit">Přidat místo</button>
+
+            </form>
+        </section>
+
+        
+        
+        <section class="section">
+            <h2>Přidání skladových položek</h2>
+        
+            <form method="POST" action="{{ url_for('add_item_route') }}" id="items-form">
+            
+                <div class="table-container">
+                    <table class="items-input-table">
+                        <thead>
+                            <tr>
+                                <th>Typ položky</th>
+                                <th>Název</th>
+                                <th>Materiál</th>
+                                <th>Průměr</th>
+                                <th>Délka</th>
+                                <th>Specifikace</th>
+                                <th>Množství</th>
+                                <th>Umístění</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                    
+                        <tbody id="items-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            
+                <button type="button" id="add-row-button">
+                    + Přidat řádek
+                </button>
+            
+                <button type="submit">
+                    Uložit položky
+                </button>
+            
+            </form>
+        </section>
+
+
+        <!-- Šablona jednoho řádku -->
+        <template id="item-row-template">
+        
+            <tr class="item-row">
+            
+                <td>
+                    <select name="item_type[]" class="item-type" required>
+                        <option value="bolt">Šroub</option>
+                        <option value="nut">Matice</option>
+                        <option value="washer">Podložka</option>
+                        <option value="stock">Polotovar</option>
+                    </select>
+                </td>
+            
+                <td>
+                    <input type="text" name="name[]" required>
+                </td>
+            
+                <td>
+                    <select name="material[]" required>
+                        <option value="">Vyberte materiál</option>
+                        <option value="Ocel">Ocel</option>
+                        <option value="Nerezová ocel">Nerezová ocel</option>
+                        <option value="Hliník">Hliník</option>
+                        <option value="Mosaz">Mosaz</option>
+                        <option value="Plast">Plast</option>
+                    </select>
+                </td>
+            
+                <td>
+                    <input type="number" name="diameter[]" step="any"
+                           class="field-diameter">
+                </td>
+            
+                <td>
+                    <input type="number" name="length[]" step="any"
+                           class="field-length">
+                </td>
+            
+                <td class="specification-cell">
+                
+                    <div class="type-field" data-types="bolt">
+                        <label>Typ hlavy</label>
+                        <input type="text" name="head_type[]">
+                        <label>Typ pohonu</label>
+                        <input type="text" name="drive_type[]">
+                    </div>
+                
+                    <div class="type-field" data-types="nut" hidden>
+                        <label>Tvar matice</label>
+                        <input type="text" name="head_shape[]"d>
+                    </div>
+                
+                    <div class="type-field" data-types="washer" hidden>
+                        <label>Typ podložky</label>
+                        <input type="text" name="washer_type[]">
+                    </div>
+                
+                    <div class="type-field" data-types="stock" hidden>
+                        <label>Šířka</label>
+                        <input type="number" name="width[]" step="any">
+                        <label>Výška</label>
+                        <input type="number" name="height[]" step="any">
+                        <label>Tloušťka</label>
+                        <input type="number" name="thickness[]" step="any">
+                    </div>
+                
+                </td>
+            
+                <td>
+                    <input type="number" name="quantity[]" min="1" step="1"
+                           required>
+                </td>
+            
+                <td>
+                    <select name="location_id[]" required>
+                        {% for location in locations %}
+                            <option value="{{ location.id }}">
+                                {{ location.position }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </td>
+            
+                <td>
+                    <button type="button" class="remove-row-button">
+                        Odebrat
+                    </button>
+                </td>
+            
+            </tr>
+        
+        </template>
+
+
+        
+        <section>
+            <h2>Seznam skladovacích míst</h2>
+
+            {% if locations %}
+                <ul>
+                    {% for location in locations %}
+                        <li>
+                            <strong>{{ location.position }}</strong>
+                            – {{ location.description or "Bez popisu" }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Zatím nejsou vytvořena žádná skladovací místa.</p>
+            {% endif %}
+        </section>
+
+        <section>
         <h2>Seznam skladových položek</h2>
 
         <table>
@@ -65,6 +254,95 @@
 
     </main>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tableBody = document.getElementById("items-table-body");
+    const template = document.getElementById("item-row-template");
+    const addButton = document.getElementById("add-row-button");
+
+
+    // Přidání nového řádku
+    function addRow() {
+
+        const newRow = template.content.cloneNode(true);
+        tableBody.appendChild(newRow);
+
+        const row = tableBody.lastElementChild;
+
+        updateFields(row);
+    }
+
+
+    // Zobrazení polí podle typu položky
+    function updateFields(row) {
+
+        const selectedType = row.querySelector(".item-type").value;
+
+        const typeFields = row.querySelectorAll(".type-field");
+
+        typeFields.forEach(function (field) {
+
+            const allowedTypes = field.dataset.types.split(",");
+
+            const visible = allowedTypes.includes(selectedType);
+
+            field.hidden = !visible;
+
+            // Skrytá pole vymažeme, ale ponecháme je ve formuláři.
+            if (!visible) {
+                field.querySelectorAll("input").forEach(function (input) {
+                    input.value = "";
+                });
+            }
+        });
+
+        const diameter = row.querySelector(".field-diameter");
+        const length = row.querySelector(".field-length");
+
+        diameter.required = ["bolt", "nut", "washer"].includes(selectedType);
+        length.required = selectedType === "bolt";
+    }
+
+
+
+    // Reakce na změnu typu položky
+    tableBody.addEventListener("change", function (event) {
+
+        if (event.target.classList.contains("item-type")) {
+
+            const row = event.target.closest(".item-row");
+
+            updateFields(row);
+        }
+    });
+
+
+    // Odebrání řádku
+    tableBody.addEventListener("click", function (event) {
+
+        if (event.target.classList.contains("remove-row-button")) {
+
+            const row = event.target.closest(".item-row");
+
+            row.remove();
+        }
+    });
+
+
+    // Přidání řádku tlačítkem
+    addButton.addEventListener("click", addRow);
+
+
+    // Při načtení stránky vytvoříme první řádek
+    addRow();
+
+});
+</script>
+
+
 </body>
 </html>
+
 

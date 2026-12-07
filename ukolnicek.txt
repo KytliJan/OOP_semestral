@@ -31,3 +31,6 @@ Přidat přihlašování, rozlišení rolí USER a ADMIN a zabezpečení adminis
 
 #6# Dokončení
 Otestovat aplikaci, přidat kontrolu vstupních údajů a případně export skladových dat do CSV nebo Excelu.
+
+
+aktivace .venv:     .\.venv\Scripts\Activate.ps1
