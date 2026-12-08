@@ -50,14 +50,14 @@
                     <table class="items-input-table">
                         <thead>
                             <tr>
-                                <th>Typ položky</th>
-                                <th>Název</th>
-                                <th>Materiál</th>
-                                <th>Průměr</th>
-                                <th>Délka</th>
+                                <th>Typ položky*</th>
+                                <th>Název *</th>
+                                <th>Materiál *</th>
+                                <th>Průměr *</th>
+                                <th>Délka *</th>
                                 <th>Specifikace</th>
-                                <th>Množství</th>
-                                <th>Umístění</th>
+                                <th>Množství *</th>
+                                <th>Umístění *</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -89,6 +89,7 @@
                         <option value="bolt">Šroub</option>
                         <option value="nut">Matice</option>
                         <option value="washer">Podložka</option>
+                        <option value="item">Součást</option>
                         <option value="stock">Polotovar</option>
                     </select>
                 </td>
@@ -105,6 +106,7 @@
                         <option value="Hliník">Hliník</option>
                         <option value="Mosaz">Mosaz</option>
                         <option value="Plast">Plast</option>
+                        <option value="Jiné">Jiné</option>
                     </select>
                 </td>
             
@@ -144,6 +146,16 @@
                         <input type="number" name="height[]" step="any">
                         <label>Tloušťka</label>
                         <input type="number" name="thickness[]" step="any">
+                    </div>
+
+                    <div class="type-field" data-types="item" hidden>
+                        <label>Kategorie</label>
+                        <input type="text" name="category[]"
+                               placeholder="Např. Náhradní díly">
+
+                        <label>Použití</label>
+                        <input type="text" name="application[]"
+                               placeholder="Např. Motocykl Jawa 350">
                     </div>
                 
                 </td>

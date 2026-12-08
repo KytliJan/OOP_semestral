@@ -29,6 +29,8 @@ Pomocí Flask vytvořit stránky, formuláře a přehled skladových položek.
 #5# Uživatelské účty a oprávnění
 Přidat přihlašování, rozlišení rolí USER a ADMIN a zabezpečení administrátorských operací.
 
+- Rozlišení rolí je zbytečná komplikace, USER nemá co zničit (doufejme)
+
 #6# Dokončení
 Otestovat aplikaci, přidat kontrolu vstupních údajů a případně export skladových dat do CSV nebo Excelu.
 

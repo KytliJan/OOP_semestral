@@ -2,8 +2,8 @@
 from flask import Flask, render_template, request, redirect, url_for
 
 from database import create_database
-from operations import get_stock_items, get_locations, add_stock_items
-from models import Bolt, Nut, Washer, Stock
+from operations import get_stock_items, get_locations, add_stock_items, remove_stock_from_location, move_stock
+from models import Bolt, Nut, Washer, Stock, Item
 from classes import Inventory
 
 app = Flask(__name__)
@@ -49,6 +49,7 @@ def items_page():
 
     # Načtení položek z databáze
     items = get_stock_items()
+    locations = get_locations()
 
     # Vytvoření objektu pro filtrování
     inventory = Inventory()
@@ -67,7 +68,8 @@ def items_page():
     diameter = diameter or None
     position = position or None
 
-    error = None
+    error = request.args.get("error")
+    message = request.args.get("message")
 
     try:
         # Filtrování položek pomocí třídy Inventory
@@ -89,12 +91,14 @@ def items_page():
         "Nerezová ocel",
         "Hliník",
         "Mosaz",
-        "Plast"
+        "Plast",
+        "Jiné"
     ]
 
     return render_template(
         "items.html",
         items=filtered_items,
+        locations=get_locations(),
         name=name or "",
         category=category or "",
         material=material or "",
@@ -102,9 +106,71 @@ def items_page():
         position=position or "",
         materials=materials,
         error=error,
+        message=message,
         result_count=len(filtered_items)
     )
 
+
+def get_form_int(field_name):
+    """Načte povinnou hodnotu z formuláře a převede ji na celé číslo."""
+
+    value = request.form.get(field_name)
+
+    if value is None or value.strip() == "":
+        raise ValueError(f"Pole {field_name} nebylo vyplněno.")
+
+    try:
+        return int(value)
+    except ValueError:
+        raise ValueError(
+            f"Pole {field_name} musí obsahovat celé číslo."
+        ) from None
+
+
+@app.route("/items/remove", methods=["POST"])
+def remove_item_route():
+
+    try:
+        item_id = get_form_int("item_id")
+        location_id = get_form_int("location_id")
+        quantity = get_form_int("quantity")
+
+        remove_stock_from_location(
+            item_id,
+            location_id,
+            quantity
+        )
+
+        message = "Zásoba byla úspěšně odebrána."
+
+        return redirect(url_for("items_page", message=message))
+
+    except (ValueError, TypeError) as error:
+        return redirect(url_for("items_page", error=str(error)))
+
+
+@app.route("/items/move", methods=["POST"])
+def move_item_route():
+
+    try:
+        item_id = get_form_int("item_id")
+        source_location_id = get_form_int("source_location_id")
+        destination_location_id = get_form_int("destination_location_id")
+        quantity = get_form_int("quantity")
+
+        move_stock(
+            item_id,
+            source_location_id,
+            destination_location_id,
+            quantity
+        )
+
+        message = "Zásoba byla úspěšně přesunuta."
+
+        return redirect(url_for("items_page", message=message))
+
+    except (ValueError, TypeError) as error:
+        return redirect(url_for("items_page", error=str(error)))
 
 
 @app.route("/items/add", methods=["POST"])
@@ -116,6 +182,8 @@ def add_item_route():
     materials = request.form.getlist("material[]")
     diameters = request.form.getlist("diameter[]")
     lengths = request.form.getlist("length[]")
+    categories = request.form.getlist("category[]")
+    applications = request.form.getlist("application[]")
 
     head_types = request.form.getlist("head_type[]")
     drive_types = request.form.getlist("drive_type[]")
@@ -133,7 +201,7 @@ def add_item_route():
     row_count = len(item_types)
 
     all_fields = [
-        names, materials, diameters, lengths,
+        names, materials, diameters, lengths, categories, applications,
         head_types, drive_types, head_shapes, washer_types,
         widths, heights, thicknesses,
         quantities, location_ids
@@ -170,9 +238,14 @@ def add_item_route():
             name = names[i].strip()
             material = materials[i].strip()
 
-            if not name or not material:
+            if not name:
                 raise ValueError(
-                    f"Řádek {i + 1}: Název a materiál jsou povinné."
+                    f"Řádek {i + 1}: Název položky je povinný."
+                )
+
+            if not material and item_type != "item":
+                raise ValueError(
+                    f"Řádek {i + 1}: Materiál je povinný."
                 )
 
             diameter = optional_float(diameters[i])
@@ -230,7 +303,24 @@ def add_item_route():
                     material=material,
                     washer_type=washer_types[i].strip() or None,
                 )
+            elif item_type == "item":
+            
+                category = categories[i].strip()
+                application = applications[i].strip()
 
+                if not category:
+                    raise ValueError(
+                        f"Řádek {i + 1}: Kategorie součástky je povinná."
+                    )
+
+                item = Item(
+                    name=name,
+                    category=category,
+                    application=application or None,
+                    material=material or None,
+                    diameter=diameter,
+                    length=length
+                )
             elif item_type == "stock":
 
                 item = Stock(

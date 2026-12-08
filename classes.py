@@ -133,7 +133,7 @@ class Stock(Item): # Třída pro reprezentaci polotovarů a materiálů
         print(f"Výška: {self.height} mm")
         print(f"Tloušťka: {self.thickness} mm")
 
-
+        
 #class Drillbit, Abrasive, Machining...
 
 

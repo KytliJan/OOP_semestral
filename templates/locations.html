@@ -30,45 +30,165 @@
             </a>
         </nav>
 
-        <section>
-            <h2>Přehled regálů</h2>
+        <!-- Orientační schéma souřadnicového systému -->
+        <section class="coordinate-section">
 
-            {% if locations %}
+            <h2>Orientace skladovacích míst</h2>
 
-                {% for rack_name, rack_locations in
-                    locations|groupby("position") %}
+            <p>
+                Každý regál je uspořádán do mřížky.
+                Souřadnice X určují sloupce a souřadnice Y řádky.
+            </p>
 
-                    <div class="rack-section">
+            <div class="coordinate-diagram">
+
+                <svg viewBox="0 0 460 310"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img"
+                     aria-label="Schéma regálu s počátkem souřadnicového systému a osami X a Y">
+
+                    <defs>
+                        <marker id="arrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="5"
+                                refY="3"
+                                orient="auto">
+                            <path d="M0,0 L6,3 L0,6"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.2"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Mřížka 5 × 4 -->
+                    <g stroke="#8a969f"
+                       stroke-width="1.2"
+                       fill="none">
+
+                        <rect x="100" y="55"
+                              width="250" height="200"/>
+
+                        <path d="
+                            M150 55 V255
+                            M200 55 V255
+                            M250 55 V255
+                            M300 55 V255
+
+                            M100 105 H350
+                            M100 155 H350
+                            M100 205 H350
+                        "/>
+
+                    </g>
+
+                    <!-- Osa X -->
+                    <line x1="75" y1="255"
+                          x2="390" y2="255"
+                          stroke="#2563eb"
+                          stroke-width="2.5"
+                          marker-end="url(#arrow)"/>
+
+                    <!-- Osa Y -->
+                    <line x1="100" y1="280"
+                          x2="100" y2="25"
+                          stroke="#16a34a"
+                          stroke-width="2.5"
+                          marker-end="url(#arrow)"/>
+
+                    <!-- Počátek -->
+                    <circle cx="100" cy="255" r="4"
+                            fill="#dc2626"/>
+
+                    <text x="78" y="275"
+                          font-size="13"
+                          fill="currentColor">
+                        O (0,0)
+                    </text>
+
+                    <!-- Označení os -->
+                    <text x="398" y="260"
+                          font-size="16"
+                          font-weight="bold"
+                          fill="#2563eb">
+                        X
+                    </text>
+
+                    <text x="88" y="18"
+                          font-size="16"
+                          font-weight="bold"
+                          fill="#16a34a">
+                        Y
+                    </text>
+
+                    <!-- Číslování os -->
+                    <g font-size="12"
+                       fill="currentColor"
+                       text-anchor="middle">
+
+                        <text x="125" y="273">1</text>
+                        <text x="175" y="273">2</text>
+                        <text x="225" y="273">3</text>
+                        <text x="275" y="273">4</text>
+                        <text x="325" y="273">5</text>
+
+                        <text x="85" y="230">1</text>
+                        <text x="85" y="180">2</text>
+                        <text x="85" y="130">3</text>
+                        <text x="85" y="80">4</text>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+            <p class="coordinate-note">
+                Schéma znázorňuje příklad regálu o rozměru 5 × 4.
+                Počátek souřadnic je vlevo dole.
+            </p>
+
+        </section>
+
+        <!-- Přehled regálů -->
+        <section class="rack-overview">
+
+            <h2>Přehled skladovacích regálů</h2>
+
+            <div class="rack-list">
+
+                {% for rack_name, rack_locations in locations|groupby("position") %}
+
+                    {% set x_size = rack_locations
+                        |map(attribute="x_coordinate")|max %}
+
+                    {% set y_size = rack_locations
+                        |map(attribute="y_coordinate")|max %}
+
+                    <div class="rack-card">
 
                         <h3>{{ rack_name }}</h3>
 
-                        <div class="rack-grid">
+                        <p>
+                            Rozměr:
+                            <strong>{{ x_size|int }} × {{ y_size|int }}</strong>
+                            (X × Y)
+                        </p>
 
-                            {% for location in rack_locations %}
-
-                                <div class="storage-cell">
-                                    <strong>
-                                        X: {{ location.x_coordinate|int }}
-                                    </strong>
-
-                                    <span>
-                                        Y: {{ location.y_coordinate|int }}
-                                    </span>
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
+                        <p>
+                            Celkový počet pozic:
+                            <strong>{{ rack_locations|length }}</strong>
+                        </p>
 
                     </div>
 
+                {% else %}
+
+                    <p>Nejsou definována žádná skladovací místa.</p>
+
                 {% endfor %}
 
-            {% else %}
-
-                <p>Nejsou vytvořena žádná skladovací místa.</p>
-
-            {% endif %}
+            </div>
 
         </section>
 

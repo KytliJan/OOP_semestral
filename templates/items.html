@@ -133,9 +133,6 @@
 
             </form>
 
-            {% if error %}
-                <p class="error-message">{{ error }}</p>
-            {% endif %}
 
             <p>
                 Počet nalezených položek: <strong>{{ result_count }}</strong>
@@ -146,6 +143,14 @@
         <section>
 
             <h2>Seznam skladových položek</h2>
+
+            {% if message %}
+                <p class="success-message">{{ message }}</p>
+            {% endif %}
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
 
             <div class="table-container">
 
@@ -158,52 +163,145 @@
                             <th>Materiál</th>
                             <th>Typ</th>
                             <th>Umístění a množství</th>
+                            <th>Akce</th>
                         </tr>
                     </thead>
 
-                    <tbody>
+                    
+                        <tbody>
+                        
+                            {% for item in items %}
+                        
+                                <tr>
+                                    <td>{{ item.id }}</td>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.category }}</td>
+                                    <td>{{ item.material or "-" }}</td>
+                                    <td>{{ item.type }}</td>
+                                
+                                    <!-- Umístění a množství -->
+                                    <td>
+                                        {% for balance in item.balances %}
+                                    
+                                            <div class="balance-entry">
+                                                <strong>{{ balance.position }}</strong>
+                                            
+                                                – X: {{ balance.x_coordinate or "-" }},
+                                                Y: {{ balance.y_coordinate or "-" }}
+                                            
+                                                : {{ balance.quantity }} ks
+                                            </div>
+                                        
+                                        {% else %}
+                                        
+                                            Bez skladových zásob
+                                        
+                                        {% endfor %}
+                                    </td>
+                                
+                                    <!-- Akce -->
+                                    <td>
+                                        {% for balance in item.balances %}
+                                    
+                                            <div class="balance-entry">
+                                            
+                                                <strong>{{ balance.position }}</strong>
+                                            
+                                                <!-- Formulář pro odebrání zásoby -->
+                                                <form method="POST"
+                                                      action="{{ url_for('remove_item_route') }}">
+                                            
+                                                    <input type="hidden"
+                                                           name="item_id"
+                                                           value="{{ item.id }}">
+                                            
+                                                    <input type="hidden"
+                                                           name="location_id"
+                                                           value="{{ balance.location_id }}">
+                                            
+                                                    <label>Odebrat množství:</label>
+                                            
+                                                    <input type="number"
+                                                           name="quantity"
+                                                           min="1"
+                                                           max="{{ balance.quantity }}"
+                                                           required>
+                                            
+                                                    <button type="submit">
+                                                        Odebrat
+                                                    </button>
+                                                
+                                                </form>
+                                            
+                                                <!-- Formulář pro přesunutí zásoby -->
+                                                <form method="POST"
+                                                      action="{{ url_for('move_item_route') }}">
+                                            
+                                                    <input type="hidden"
+                                                           name="item_id"
+                                                           value="{{ item.id }}">
+                                            
+                                                    <input type="hidden"
+                                                           name="source_location_id"
+                                                           value="{{ balance.location_id }}">
+                                            
+                                                    <label>Nová pozice:</label>
+                                            
+                                                    <select name="destination_location_id" required>
+                                                    
+                                                        <option value="">
+                                                            Vyberte pozici
+                                                        </option>
+                                                    
+                                                        {% for location in locations %}
+                                                    
+                                                            {% if location.id != balance.location_id %}
+                                                    
+                                                                <option value="{{ location.id }}">
+                                                                    {{ location.position }}
+                                                                </option>
+                                                            
+                                                            {% endif %}
+                                                            
+                                                        {% endfor %}
+                                                            
+                                                    </select>
+                                                
+                                                    <label>Množství k přesunu:</label>
+                                                
+                                                    <input type="number"
+                                                           name="quantity"
+                                                           min="1"
+                                                           max="{{ balance.quantity }}"
+                                                           required>
+                                                
+                                                    <button type="submit">
+                                                        Přesunout
+                                                    </button>
+                                                
+                                                </form>
+                                            
+                                            </div>
+                                        
+                                            <hr>
+                                        
+                                        {% endfor %}
+                                    </td>
+                                
+                                </tr>
+                            
+                            {% else %}
+                            
+                                <tr>
+                                    <td colspan="7">
+                                        Nebyly nalezeny žádné položky.
+                                    </td>
+                                </tr>
+                            
+                            {% endfor %}
+                            
+                        </tbody>
 
-                        {% for item in items %}
-
-                            <tr>
-                                <td>{{ item.id }}</td>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.category }}</td>
-                                <td>{{ item.material or "-" }}</td>
-                                <td>{{ item.type }}</td>
-
-                                <td>
-                                    {% for balance in item.balances %}
-
-                                        <strong>
-                                            {{ balance.position }}
-                                            – X: {{ balance.x_coordinate|int }},
-                                            Y: {{ balance.y_coordinate|int }}
-                                        </strong>:
-
-                                        {{ balance.quantity }} ks
-
-                                        <br>
-
-                                    {% else %}
-
-                                        Bez skladových zásob
-
-                                    {% endfor %}
-                                </td>
-                            </tr>
-
-                        {% else %}
-
-                            <tr>
-                                <td colspan="6">
-                                    Nebyly nalezeny žádné položky.
-                                </td>
-                            </tr>
-
-                        {% endfor %}
-
-                    </tbody>
                 </table>
 
             </div>
