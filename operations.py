@@ -278,36 +278,16 @@ def remove_stock_from_location(item_id, location_id, quantity):
         return True
 
 
-    if not isinstance(quantity, int):
-        raise TypeError("Množství musí být číslo.")
-
-    if quantity <= 0:
-        raise ValueError("Množství musí být kladné.")
-
-    with SessionLocal() as session:
-
-        balance = session.scalar(
-
-            select(StockBalance).where(
-            StockBalance.stock_item_id == item_id,
-            StockBalance.location_id == location_id
-        )
-        )
-
-
-        if balance is None:
-            raise ValueError("Položka se na tomto místě nenachází.")
-
-        if balance.quantity < quantity:
-            raise ValueError("Nedostatečné množství na skladě.")
-
-        balance.quantity -= quantity
-
-        session.commit()
-
 
 def move_stock(item_id, source_location_id, destination_location_id, quantity):
-    """Přesune celou zásobu položky na jiné skladovací místo."""
+    """Přesune zadané množství položky na jiné skladovací místo."""
+
+    if (
+        not isinstance(quantity, int)
+        or isinstance(quantity, bool)
+        or quantity <= 0
+    ):
+        raise ValueError("Množství musí být kladné celé číslo.")
 
     if source_location_id == destination_location_id:
         raise ValueError(
@@ -329,9 +309,10 @@ def move_stock(item_id, source_location_id, destination_location_id, quantity):
                 "Položka se na zdrojovém místě nenachází."
             )
 
-        # Uložení údajů před případným odstraněním záznamu
-        item = source_balance.item
-        quantity = source_balance.quantity
+        if source_balance.quantity < quantity:
+            raise ValueError(
+                "Nedostatečné množství na zdrojovém místě."
+            )
 
         # Ověření cílového místa
         destination_location = session.get(
@@ -351,19 +332,20 @@ def move_stock(item_id, source_location_id, destination_location_id, quantity):
             )
         )
 
-        # Odebrání celé zásoby z původního místa
-        session.delete(source_balance)
+        # Odečtení přesouvaného množství
+        source_balance.quantity -= quantity
 
+        # Odstranění zdrojového záznamu, pokud množství klesne na nulu
+        if source_balance.quantity == 0:
+            session.delete(source_balance)
+
+        # Přidání množství na cílové místo
         if destination_balance is not None:
-
-            # Pokud zásoba na cílovém místě existuje, navýšíme ji
             destination_balance.quantity += quantity
 
         else:
-
-            # Jinak vytvoříme nový záznam zásoby
             destination_balance = StockBalance(
-                item=item,
+                item=source_balance.item,
                 location=destination_location,
                 quantity=quantity
             )
@@ -373,3 +355,5 @@ def move_stock(item_id, source_location_id, destination_location_id, quantity):
         session.commit()
 
         return True
+
+   

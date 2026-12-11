@@ -1,30 +1,48 @@
+import os
 from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 # Umístění databázového souboru
-BASE_DIR = Path(__file__).resolve().parent  # Directory of the current file
-DATABASE_URL = f"sqlite:///{BASE_DIR / 'inventory.db'}" # Database connection URL for SQLite database located in the same directory as this script
+BASE_DIR = Path(__file__).resolve().parent
+
+# Testovací databáze se nastaví přes OOP_DATABASE_URL.
+# Pokud proměnná není nastavena, použije se běžná databáze.
+DATABASE_URL = os.getenv(
+    "OOP_DATABASE_URL",
+    f"sqlite:///{BASE_DIR / 'inventory.db'}"
+)
+
+# Výchozí nastavení připojení
+if DATABASE_URL == "sqlite://":
+    engine = create_engine(
+        DATABASE_URL,
+        echo=True,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool
+    )
+else:
+    engine = create_engine(
+        DATABASE_URL,
+        echo=True
+    )
 
 
-# Connection to the database
-engine = create_engine(DATABASE_URL, echo=True)
-
-
-# Base class for declarative models
+# Základní třída pro mapované modely
 class Base(DeclarativeBase):
     pass
 
 
-# Session factory for creating new sessions
+# Vytváření databázových relací
 SessionLocal = sessionmaker(
     bind=engine,
     expire_on_commit=False
 )
 
 
-# Function to create the database tables based on the defined models
+# Vytvoření databázových tabulek
 def create_database():
     Base.metadata.create_all(engine)
-

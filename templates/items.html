@@ -186,8 +186,8 @@
                                             <div class="balance-entry">
                                                 <strong>{{ balance.position }}</strong>
                                             
-                                                – X: {{ balance.x_coordinate or "-" }},
-                                                Y: {{ balance.y_coordinate or "-" }}
+                                                – X: {{ "%.0f"|format(balance.x_coordinate) or "-" }},
+                                                Y: {{ "%.0f"|format(balance.y_coordinate) or "-" }}
                                             
                                                 : {{ balance.quantity }} ks
                                             </div>
@@ -205,7 +205,9 @@
                                     
                                             <div class="balance-entry">
                                             
-                                                <strong>{{ balance.position }}</strong>
+                                                <strong>{{ balance.position }} –
+                                                        X: {{ "%.0f"|format(balance.x_coordinate) or "-" }},
+                                                        Y: {{ "%.0f"|format(balance.y_coordinate) or "-" }}</strong>
                                             
                                                 <!-- Formulář pro odebrání zásoby -->
                                                 <form method="POST"
@@ -258,7 +260,9 @@
                                                             {% if location.id != balance.location_id %}
                                                     
                                                                 <option value="{{ location.id }}">
-                                                                    {{ location.position }}
+                                                                    {{ location.position }} –
+                                                                    X: {{ "%.0f"|format(location.x_coordinate) or "-" }},
+                                                                    Y: {{ "%.0f"|format(location.y_coordinate) or "-" }}
                                                                 </option>
                                                             
                                                             {% endif %}
