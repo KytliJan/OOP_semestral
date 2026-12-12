@@ -3,8 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for
 
 from database import create_database
 from operations import get_stock_items, get_locations, add_stock_items, remove_stock_from_location, move_stock
-from models import Bolt, Nut, Washer, Stock, Item
-from classes import Inventory
+from classes import Bolt, Nut, Washer, Stock, Item, Inventory
 
 app = Flask(__name__)
 
