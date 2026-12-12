@@ -140,11 +140,6 @@ form button {
 }
 
 
-.storage-cell span {
-    margin-top: 5px;
-}
-
-
 .filter-form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -227,4 +222,14 @@ form button {
 
 .rack-card p {
     margin-bottom: 8px;
+}
+
+/* Tabulky s větším počtem sloupců zůstávají na menších obrazovkách použitelné. */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.items-input-table {
+    max-width: 100%;
 }
