@@ -52,26 +52,12 @@
                     <label for="category">Kategorie:</label>
                     <select id="category" name="category">
                         <option value="">Všechny kategorie</option>
-
-                        <option value="Šroub"
-                            {% if category == "Šroub" %}selected{% endif %}>
-                            Šroub
-                        </option>
-
-                        <option value="Matice"
-                            {% if category == "Matice" %}selected{% endif %}>
-                            Matice
-                        </option>
-
-                        <option value="Podložka"
-                            {% if category == "Podložka" %}selected{% endif %}>
-                            Podložka
-                        </option>
-
-                        <option value="Polotovar"
-                            {% if category == "Polotovar" %}selected{% endif %}>
-                            Polotovar
-                        </option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}"
+                                {% if category == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                        {% endfor %}
                     </select>
                 </div>
 
@@ -107,16 +93,12 @@
                     <label for="position">Regál:</label>
                     <select id="position" name="position">
                         <option value="">Všechny regály</option>
-
-                        <option value="Regál A"
-                            {% if position == "Regál A" %}selected{% endif %}>
-                            Regál A
-                        </option>
-
-                        <option value="Regál B"
-                            {% if position == "Regál B" %}selected{% endif %}>
-                            Regál B
-                        </option>
+                        {% for rack in positions %}
+                            <option value="{{ rack }}"
+                                {% if position == rack %}selected{% endif %}>
+                                {{ rack }}
+                            </option>
+                        {% endfor %}
                     </select>
                 </div>
 
