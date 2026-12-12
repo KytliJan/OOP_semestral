@@ -72,9 +72,17 @@ form button {
     cursor: pointer;
 }
 
+/* Formulář pro přidávání položek využívá celou dostupnou šířku. */
+#items-form {
+    width: 100%;
+    max-width: none;
+}
+
 .items-input-table {
     width: 100%;
-    min-width: 1100px;
+    min-width: 0;
+    max-width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
 }
 
@@ -85,15 +93,26 @@ form button {
     vertical-align: top;
 }
 
+/* Rozdělení šířky sloupců podle jejich obsahu. */
+.items-input-table th:nth-child(1) { width: 11%; }
+.items-input-table th:nth-child(2) { width: 12%; }
+.items-input-table th:nth-child(3) { width: 11%; }
+.items-input-table th:nth-child(4) { width: 7%; }
+.items-input-table th:nth-child(5) { width: 7%; }
+.items-input-table th:nth-child(6) { width: 19%; }
+.items-input-table th:nth-child(7) { width: 8%; }
+.items-input-table th:nth-child(8) { width: 16%; }
+.items-input-table th:nth-child(9) { width: 9%; }
+
 .items-input-table input,
 .items-input-table select {
     width: 100%;
     box-sizing: border-box;
-    min-width: 90px;
+    min-width: 0;
 }
 
 .items-input-table .specification-cell {
-    min-width: 150px;
+    min-width: 0;
 }
 
 .type-field label {
@@ -224,12 +243,15 @@ form button {
     margin-bottom: 8px;
 }
 
-/* Tabulky s větším počtem sloupců zůstávají na menších obrazovkách použitelné. */
+/* Na úzkých obrazovkách zůstane tabulka posuvná, aby pole zůstala čitelná. */
 .table-container {
     width: 100%;
     overflow-x: auto;
 }
 
-.items-input-table {
-    max-width: 100%;
+@media (max-width: 900px) {
+    .items-input-table {
+        min-width: 1100px;
+        table-layout: auto;
+    }
 }
