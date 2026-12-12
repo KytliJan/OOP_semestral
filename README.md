@@ -58,7 +58,7 @@ Testovací prostředí používá samostatnou dočasnou SQLite databázi nastave
 
 ## Správa skladovacích míst
 
-Konkrétní skladovací místa se definují v `storage_configuration/storage_config.py`. Skript `update_storage_locations.py` promítne změny konfigurace do databáze a zachová pozice, na kterých je evidována zásoba. Skript `reset_inventory.py` kompletně smaže dosavadní databázová data a vytvoří pozice znovu; používejte jej pouze tehdy, když chcete databázi záměrně resetovat.
+Konkrétní skladovací místa se definují v `storage_configuration/storage_config.py`. Skript `storage_configuration/update_storage_locations.py` promítne změny konfigurace do databáze a zachová pozice, na kterých je evidována zásoba. Skript `storage_configuration/reset_inventory.py` kompletně smaže dosavadní databázová data a vytvoří pozice znovu; používejte jej pouze tehdy, když chcete databázi záměrně resetovat.
 
 ## Poznámka k rozsahu
 
