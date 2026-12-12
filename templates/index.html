@@ -102,11 +102,6 @@
                     <input type="text" name="material[]"
                            list="material-options"
                            placeholder="Zadejte materiál">
-                    <datalist id="material-options">
-                        {% for material in materials %}
-                            <option value="{{ material }}">
-                        {% endfor %}
-                    </datalist>
                 </td>
             
                 <td>
@@ -194,6 +189,11 @@
 
     </main>
 
+    <datalist id="material-options">
+        {% for material in materials %}
+            <option value="{{ material }}">
+        {% endfor %}
+    </datalist>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
