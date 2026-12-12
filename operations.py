@@ -153,9 +153,14 @@ def add_stock_items(items):
 
 
 def add_stock_to_location(item_id, location_id, quantity):
+    """Přidá existující položku na skladovací místo."""
 
-    if not isinstance(quantity, int) or quantity <= 0:
-        raise ValueError("Množství musí být kladné.")
+    if (
+        not isinstance(quantity, int)
+        or isinstance(quantity, bool)
+        or quantity <= 0
+    ):
+        raise ValueError("Množství musí být kladné celé číslo.")
 
     with SessionLocal() as session:
 
