@@ -3,7 +3,7 @@
 from sqlalchemy import select, inspect
 from sqlalchemy.orm import selectinload
 from database import SessionLocal
-from models import (StorageLocation, StockItem, StockBalance, LocationsTable, BalancesTable)
+from models import (StorageLocation, StockItem, StockBalance, LocationsTable)
 
 
 # =====================================

@@ -281,32 +281,6 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
         item.location = new_location
 
 
-
-    # Vyhledávání podle názvu
-    def search_by_name(self, items, name):
-        """Vyhledá položky podle části názvu."""
-        if not name:
-            return items
-
-        return [
-            item for item in items
-            if name.lower() in item["name"].lower()
-        ]
-
-    # Filtrování podle průměru
-    def search_by_diameter(self, items, diameter):
-        """Vyhledá položky podle průměru."""
-        if diameter is None or diameter == "":
-            return items
-
-        diameter = float(diameter)
-
-        return [
-            item for item in items
-            if item["diameter"] is not None
-            and float(item["diameter"]) == diameter
-        ]
-
     # Kombinované filtrování
     def search(
         self,
@@ -365,37 +339,8 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
         return results
 
-    # Kombinovane filtrovani
-    #def search(self, name=None, diameter=None,
-    #           length=None, material=None):
-#
-    #    results = []
-#
-    #    for item in self.fasteners:
-#
-    #        if name is not None:
-    #            if name.lower() not in item.name.lower():
-    #                continue
-#
-    #        if diameter is not None:
-    #            if item.diameter != diameter:
-    #                continue
-#
-    #        if length is not None:
-    #            if item.length != length:
-    #                continue
-#
-    #        if material is not None:
-    #            if item.material.lower() != material.lower():
-    #                continue
-#
-    #        results.append(item)
-#
-    #    return results
 
-
-    # Vypis celeho skladu
-    def display_inventory(self):
+    def display_inventory(self): # Vypis celeho skladu
 
         print("SPOJOVACÍ MATERIÁL")
 
@@ -410,61 +355,3 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
             print("----------------------")
             item.display_info()
             print(f"Umístění: {item.location}")
-
-
-
-####TESTOVANI####
-
-## Vytvoreni skladu
-#inventory = Inventory()
-#
-## Skladovaci mista
-#prosrouby = StorageLocation("Garáž", "Regál A", 10, 5)
-#prodily = StorageLocation("Koňská", "Regal B, police 1")
-#
-#inventory.add_location(prosrouby)
-#inventory.add_location(prodily)
-#
-## Spojovaci material
-#m8_40_88 = Bolt(name="Šroub M8x40", diameter=8, length=40,
-#                    material="Ocel 8.8", quantity=150,head_type="šestihranná")
-#m15_55_109 = Bolt(name="Šroub M15x55", diameter=15, length=55,
-#                      material="Ocel 10.9", quantity=30, application="Traktor 120248",drive_type="Plochá drážka")
-#
-## Ostatni soucast
-#carburetor = Item(name="Karburátor", category="Náhradní díly", application="Motocykl Jawa 350")
-#carburetor_zetor = Item(name="Karburátor Zetor", category="Náhradní díly", application="Traktor Zetor 120248", quantity=2)
-#d20_50_steel = Stock(name="Kulatina D20x50", material="Ocel", quantity=5, diameter=20, length=50)
-#l20_30_800 = Stock(name="L profil 20x30x800", material="Hliník", quantity=3, length=800, width=20, height=30)
-#
-## Pridani do skladu
-#inventory.add_fastener(m8_40_88, prosrouby)
-#inventory.add_fastener(m15_55_109, prosrouby)
-#inventory.add_item(carburetor, prodily)
-#inventory.add_item(carburetor_zetor, prodily)
-#inventory.add_item(d20_50_steel, prodily)
-#inventory.add_item(l20_30_800, prodily)
-#
-## Test
-#m8_40_88.display_info()
-#print(m8_40_88.location)        
-#print("-----------------------")
-#m15_55_109.display_info()
-#print(m15_55_109.location.position)
-#print("-----------------------")
-#carburetor.display_info()
-#print(carburetor.location)
-#print("-----------------------")
-#carburetor_zetor.display_info()
-#print(carburetor_zetor.location.position)
-#print("-----------------------")
-#inventory.display_inventory()
-#
-#print("-----------------------")
-#print("-----------------------")
-#
-#inventory.move_item(carburetor, prosrouby)
-#inventory.remove_fastener(m15_55_109)
-#m8_40_88.remove_stock(20)
-#carburetor_zetor.add_stock(3)
-#inventory.display_inventory()

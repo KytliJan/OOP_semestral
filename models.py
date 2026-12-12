@@ -58,12 +58,6 @@ ItemsTable = Table(
     Column("height", Float),
     Column("thickness", Float),
 
-    # Vazba na skladovací místo - součást s location_id = 2 bude ve skladovacím místě s id = 2
-    #Column(
-    #    "location_id",
-    #    Integer,
-    #    ForeignKey("storage_locations.id")
-    #)
 )
 
 
