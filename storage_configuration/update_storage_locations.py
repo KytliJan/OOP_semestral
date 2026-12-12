@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from database import SessionLocal
 from models import StorageLocation, BalancesTable
-from storage_config import get_storage_locations
+from storage_configuration.storage_config import get_storage_locations
 
 def update_storage_locations():
     """Aktualizuje skladovací pozice bez mazání inventáře."""
