@@ -99,15 +99,14 @@
                 </td>
             
                 <td>
-                    <select name="material[]" required>
-                        <option value="">Vyberte materiál</option>
-                        <option value="Ocel">Ocel</option>
-                        <option value="Nerezová ocel">Nerezová ocel</option>
-                        <option value="Hliník">Hliník</option>
-                        <option value="Mosaz">Mosaz</option>
-                        <option value="Plast">Plast</option>
-                        <option value="Jiné">Jiné</option>
-                    </select>
+                    <input type="text" name="material[]"
+                           list="material-options"
+                           placeholder="Zadejte materiál">
+                    <datalist id="material-options">
+                        {% for material in materials %}
+                            <option value="{{ material }}">
+                        {% endfor %}
+                    </datalist>
                 </td>
             
                 <td>
