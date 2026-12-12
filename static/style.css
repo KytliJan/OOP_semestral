@@ -140,34 +140,6 @@ form button {
 }
 
 
-/* Přehled skladovacích míst */
-
-.rack-section {
-    margin: 25px 0;
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-}
-
-.rack-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 12px;
-    margin-top: 15px;
-}
-
-.storage-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 65px;
-    padding: 10px;
-    border: 1px solid #aaa;
-    border-radius: 6px;
-    background-color: #f3f4f6;
-}
-
 .storage-cell span {
     margin-top: 5px;
 }
@@ -200,10 +172,7 @@ form button {
     flex-wrap: wrap;
 }
 
-.error-message {
-    color: #b00020;
-    font-weight: bold;
-}
+
 
 /* Orientační schéma souřadnicového systému */
 

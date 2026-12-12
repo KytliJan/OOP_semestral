@@ -1,6 +1,6 @@
 #1#
 
-from sqlalchemy.orm import Mapped, relationship
+from sqlalchemy.orm import Mapped
 
 class StockItem: # Rodičovská třída pro všechny skladované součásti
     #fix pro operations.py - přidání anotace pro správné fungování při přesunu zásob mezi místy
@@ -192,95 +192,6 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
         self.locations = []
 
 
-    # Pridani/ odstraneni skladovaciho mista
-    def add_location(self, location):
-
-        if location in self.locations:
-            print("Skladovaci misto uz existuje.")
-            return
-    
-        self.locations.append(location)
-
-    def remove_location(self, location):
-
-
-        if location not in self.locations:
-            print("Skladovaci misto nebylo nalezeno.")
-            return
-
-        for fastener in self.fasteners:
-            if fastener.location is location:
-                print("Misto je stale pouzivano.")
-                return
-
-        for item in self.items:
-            if item.location is location:
-                print("Misto je stale pouzivano.")
-                return
-
-        if location in self.locations:
-            self.locations.remove(location)
-
-
-    # Pridani/ odstraneni soucasti
-    def add_fastener(self, fastener, location):
-
-        if location not in self.locations:
-            print("Chyba: Skladovaci misto neexistuje.")
-            return
-
-        fastener.location = location
-        self.fasteners.append(fastener)
-
-    def remove_fastener(self, fastener):
-
-        if fastener in self.fasteners:
-            self.fasteners.remove(fastener) 
-        else:
-            print("Chyba: Položka nebyla nalezena v inventáři.")
-
-    def add_item(self, item, location):
-
-        if location not in self.locations:
-            print("Chyba: Skladovaci misto neexistuje.")
-            return
-
-        item.location = location
-        self.items.append(item)
-
-    def remove_item(self, item):
-        if item in self.items:
-            self.items.remove(item)
-        else:
-            print("Chyba: Položka nebyla nalezena v inventáři.")
-
-
-    # Presun soucasti
-    def move_fastener(self, fastener, new_location):
-
-        if fastener not in self.fasteners:
-            print("Soucast neni evidovana ve skladu.")
-            return
-
-        if new_location not in self.locations:
-            print("Nove skladovaci misto neexistuje.")
-            return
-
-        fastener.location = new_location
-
-    def move_item(self, item, new_location):
-
-        if item not in self.items:
-            print("Položka neni evidovana ve skladu.")
-            return
-
-        if new_location not in self.locations:
-            print("Nove skladovaci misto neexistuje.")
-            return
-
-        item.location = new_location
-
-
     # Kombinované filtrování
     def search(
         self,
@@ -339,19 +250,3 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
         return results
 
-
-    def display_inventory(self): # Vypis celeho skladu
-
-        print("SPOJOVACÍ MATERIÁL")
-
-        for fastener in self.fasteners:
-            print("----------------------")
-            fastener.display_info()
-            print(f"Umístění: {fastener.location}")
-
-        print("\nOSTATNÍ SOUČÁSTI")
-
-        for item in self.items:
-            print("----------------------")
-            item.display_info()
-            print(f"Umístění: {item.location}")

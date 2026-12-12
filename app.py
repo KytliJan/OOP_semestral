@@ -98,7 +98,7 @@ def items_page():
     return render_template(
         "items.html",
         items=filtered_items,
-        locations=get_locations(),
+        locations=locations,
         name=name or "",
         category=category or "",
         material=material or "",
