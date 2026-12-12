@@ -17,6 +17,9 @@ def index():
 
     items = get_stock_items()
     locations = get_locations()
+    materials = sorted({
+        item["material"] for item in items if item["material"]
+    })
 
     message = request.args.get("message")
     error = request.args.get("error")
@@ -25,6 +28,7 @@ def index():
         "index.html",
         items=items,
         locations=locations,
+        materials=materials,
         message=message,
         error=error,
     )
@@ -86,14 +90,16 @@ def items_page():
         filtered_items = []
         error = "Průměr musí být zadán jako platné číslo."
 
-    materials = [
-        "Ocel",
-        "Nerezová ocel",
-        "Hliník",
-        "Mosaz",
-        "Plast",
-        "Jiné"
-    ]
+    # Filtrační hodnoty odvozujeme ze skutečných dat v databázi.
+    materials = sorted({
+        item["material"] for item in items if item["material"]
+    })
+    categories = sorted({
+        item["category"] for item in items if item["category"]
+    })
+    positions = sorted({
+        location["position"] for location in locations
+    })
 
     return render_template(
         "items.html",
@@ -105,6 +111,8 @@ def items_page():
         diameter=diameter or "",
         position=position or "",
         materials=materials,
+        categories=categories,
+        positions=positions,
         error=error,
         message=message,
         result_count=len(filtered_items)
