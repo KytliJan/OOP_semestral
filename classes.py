@@ -1,12 +1,10 @@
-#1#
-
-from sqlalchemy.orm import Mapped
+from __future__ import annotations
 
 class StockItem: # Rodičovská třída pro všechny skladované součásti
     #fix pro operations.py - přidání anotace pro správné fungování při přesunu zásob mezi místy
     id: int
     type: str
-    balances: Mapped[list["StockBalance"]]
+    balances: list[StockBalance]
 
 
     def __init__(self, name, category,
@@ -153,14 +151,13 @@ class StorageLocation: # Sjednocená třída pro skladovací místa
         self.x_coordinate = x_coordinate
         self.y_coordinate = y_coordinate
 
-    def __str__(self):  
-
-            return (
-                f"Kde: {self.position}, "
-                f"{self.description}, "
-                f"X: {self.x_coordinate}, "
-                f"Y: {self.y_coordinate}"
-            )
+    def __str__(self):
+        return (
+            f"Kde: {self.position}, "
+            f"{self.description}, "
+            f"X: {self.x_coordinate}, "
+            f"Y: {self.y_coordinate}"
+        )
 
 
 class StockBalance: #Evidence množství položky na konkrétním skladovacím místě - 1 položka může být na více místech
@@ -170,8 +167,8 @@ class StockBalance: #Evidence množství položky na konkrétním skladovacím m
     stock_item_id: int | None
     location_id: int | None
     quantity: int
-    item: Mapped["StockItem | None"]
-    location: Mapped["StorageLocation | None"]
+    item: StockItem | None
+    location: StorageLocation | None
 
     def __init__( self, item=None, location=None, quantity=1, 
                  stock_item_id=None, location_id=None):
