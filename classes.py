@@ -1,12 +1,10 @@
-#1#
-
-from sqlalchemy.orm import Mapped, relationship
+from __future__ import annotations
 
 class StockItem: # Rodičovská třída pro všechny skladované součásti
     #fix pro operations.py - přidání anotace pro správné fungování při přesunu zásob mezi místy
     id: int
     type: str
-    balances: Mapped[list["StockBalance"]]
+    balances: list[StockBalance]
 
 
     def __init__(self, name, category,
@@ -153,14 +151,13 @@ class StorageLocation: # Sjednocená třída pro skladovací místa
         self.x_coordinate = x_coordinate
         self.y_coordinate = y_coordinate
 
-    def __str__(self):  
-
-            return (
-                f"Kde: {self.position}, "
-                f"{self.description}, "
-                f"X: {self.x_coordinate}, "
-                f"Y: {self.y_coordinate}"
-            )
+    def __str__(self):
+        return (
+            f"Kde: {self.position}, "
+            f"{self.description}, "
+            f"X: {self.x_coordinate}, "
+            f"Y: {self.y_coordinate}"
+        )
 
 
 class StockBalance: #Evidence množství položky na konkrétním skladovacím místě - 1 položka může být na více místech
@@ -170,8 +167,8 @@ class StockBalance: #Evidence množství položky na konkrétním skladovacím m
     stock_item_id: int | None
     location_id: int | None
     quantity: int
-    item: Mapped["StockItem | None"]
-    location: Mapped["StorageLocation | None"]
+    item: StockItem | None
+    location: StorageLocation | None
 
     def __init__( self, item=None, location=None, quantity=1, 
                  stock_item_id=None, location_id=None):
@@ -191,121 +188,6 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
         self.items = []
         self.locations = []
 
-
-    # Pridani/ odstraneni skladovaciho mista
-    def add_location(self, location):
-
-        if location in self.locations:
-            print("Skladovaci misto uz existuje.")
-            return
-    
-        self.locations.append(location)
-
-    def remove_location(self, location):
-
-
-        if location not in self.locations:
-            print("Skladovaci misto nebylo nalezeno.")
-            return
-
-        for fastener in self.fasteners:
-            if fastener.location is location:
-                print("Misto je stale pouzivano.")
-                return
-
-        for item in self.items:
-            if item.location is location:
-                print("Misto je stale pouzivano.")
-                return
-
-        if location in self.locations:
-            self.locations.remove(location)
-
-
-    # Pridani/ odstraneni soucasti
-    def add_fastener(self, fastener, location):
-
-        if location not in self.locations:
-            print("Chyba: Skladovaci misto neexistuje.")
-            return
-
-        fastener.location = location
-        self.fasteners.append(fastener)
-
-    def remove_fastener(self, fastener):
-
-        if fastener in self.fasteners:
-            self.fasteners.remove(fastener) 
-        else:
-            print("Chyba: Položka nebyla nalezena v inventáři.")
-
-    def add_item(self, item, location):
-
-        if location not in self.locations:
-            print("Chyba: Skladovaci misto neexistuje.")
-            return
-
-        item.location = location
-        self.items.append(item)
-
-    def remove_item(self, item):
-        if item in self.items:
-            self.items.remove(item)
-        else:
-            print("Chyba: Položka nebyla nalezena v inventáři.")
-
-
-    # Presun soucasti
-    def move_fastener(self, fastener, new_location):
-
-        if fastener not in self.fasteners:
-            print("Soucast neni evidovana ve skladu.")
-            return
-
-        if new_location not in self.locations:
-            print("Nove skladovaci misto neexistuje.")
-            return
-
-        fastener.location = new_location
-
-    def move_item(self, item, new_location):
-
-        if item not in self.items:
-            print("Položka neni evidovana ve skladu.")
-            return
-
-        if new_location not in self.locations:
-            print("Nove skladovaci misto neexistuje.")
-            return
-
-        item.location = new_location
-
-
-
-    # Vyhledávání podle názvu
-    def search_by_name(self, items, name):
-        """Vyhledá položky podle části názvu."""
-        if not name:
-            return items
-
-        return [
-            item for item in items
-            if name.lower() in item["name"].lower()
-        ]
-
-    # Filtrování podle průměru
-    def search_by_diameter(self, items, diameter):
-        """Vyhledá položky podle průměru."""
-        if diameter is None or diameter == "":
-            return items
-
-        diameter = float(diameter)
-
-        return [
-            item for item in items
-            if item["diameter"] is not None
-            and float(item["diameter"]) == diameter
-        ]
 
     # Kombinované filtrování
     def search(
@@ -365,106 +247,3 @@ class Inventory: # Třída pro správu inventáře a skladovacích míst
 
         return results
 
-    # Kombinovane filtrovani
-    #def search(self, name=None, diameter=None,
-    #           length=None, material=None):
-#
-    #    results = []
-#
-    #    for item in self.fasteners:
-#
-    #        if name is not None:
-    #            if name.lower() not in item.name.lower():
-    #                continue
-#
-    #        if diameter is not None:
-    #            if item.diameter != diameter:
-    #                continue
-#
-    #        if length is not None:
-    #            if item.length != length:
-    #                continue
-#
-    #        if material is not None:
-    #            if item.material.lower() != material.lower():
-    #                continue
-#
-    #        results.append(item)
-#
-    #    return results
-
-
-    # Vypis celeho skladu
-    def display_inventory(self):
-
-        print("SPOJOVACÍ MATERIÁL")
-
-        for fastener in self.fasteners:
-            print("----------------------")
-            fastener.display_info()
-            print(f"Umístění: {fastener.location}")
-
-        print("\nOSTATNÍ SOUČÁSTI")
-
-        for item in self.items:
-            print("----------------------")
-            item.display_info()
-            print(f"Umístění: {item.location}")
-
-
-
-####TESTOVANI####
-
-## Vytvoreni skladu
-#inventory = Inventory()
-#
-## Skladovaci mista
-#prosrouby = StorageLocation("Garáž", "Regál A", 10, 5)
-#prodily = StorageLocation("Koňská", "Regal B, police 1")
-#
-#inventory.add_location(prosrouby)
-#inventory.add_location(prodily)
-#
-## Spojovaci material
-#m8_40_88 = Bolt(name="Šroub M8x40", diameter=8, length=40,
-#                    material="Ocel 8.8", quantity=150,head_type="šestihranná")
-#m15_55_109 = Bolt(name="Šroub M15x55", diameter=15, length=55,
-#                      material="Ocel 10.9", quantity=30, application="Traktor 120248",drive_type="Plochá drážka")
-#
-## Ostatni soucast
-#carburetor = Item(name="Karburátor", category="Náhradní díly", application="Motocykl Jawa 350")
-#carburetor_zetor = Item(name="Karburátor Zetor", category="Náhradní díly", application="Traktor Zetor 120248", quantity=2)
-#d20_50_steel = Stock(name="Kulatina D20x50", material="Ocel", quantity=5, diameter=20, length=50)
-#l20_30_800 = Stock(name="L profil 20x30x800", material="Hliník", quantity=3, length=800, width=20, height=30)
-#
-## Pridani do skladu
-#inventory.add_fastener(m8_40_88, prosrouby)
-#inventory.add_fastener(m15_55_109, prosrouby)
-#inventory.add_item(carburetor, prodily)
-#inventory.add_item(carburetor_zetor, prodily)
-#inventory.add_item(d20_50_steel, prodily)
-#inventory.add_item(l20_30_800, prodily)
-#
-## Test
-#m8_40_88.display_info()
-#print(m8_40_88.location)        
-#print("-----------------------")
-#m15_55_109.display_info()
-#print(m15_55_109.location.position)
-#print("-----------------------")
-#carburetor.display_info()
-#print(carburetor.location)
-#print("-----------------------")
-#carburetor_zetor.display_info()
-#print(carburetor_zetor.location.position)
-#print("-----------------------")
-#inventory.display_inventory()
-#
-#print("-----------------------")
-#print("-----------------------")
-#
-#inventory.move_item(carburetor, prosrouby)
-#inventory.remove_fastener(m15_55_109)
-#m8_40_88.remove_stock(20)
-#carburetor_zetor.add_stock(3)
-#inventory.display_inventory()

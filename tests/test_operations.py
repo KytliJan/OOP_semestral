@@ -6,6 +6,7 @@ import pytest
 from classes import Bolt
 from operations import (
     add_stock_item,
+    add_stock_to_location,
     get_stock_items,
     remove_stock_from_location,
     move_stock
@@ -161,8 +162,6 @@ def test_move_stock_to_occupied_location(locations):
     item_id, _ = create_bolt(locations["A"], 10)
 
     # Stejnou položku přidáme také na cílovou pozici.
-    from operations import add_stock_to_location
-
     add_stock_to_location(
         item_id, locations["B"], 5
     )
@@ -321,4 +320,25 @@ def test_move_boolean_quantity(locations):
 
     items = get_stock_items()
 
+    assert items[0]["balances"][0]["quantity"] == 10
+
+
+
+def test_add_stock_to_location_boolean_quantity(locations):
+    """Ověření, že bool není přijat jako celé množství."""
+
+    item_id, _ = create_bolt(locations["A"], 10)
+
+    with pytest.raises(ValueError):
+        add_stock_to_location(
+            item_id,
+            locations["B"],
+            True
+        )
+
+    items = get_stock_items()
+
+    assert len(items) == 1
+    assert len(items[0]["balances"]) == 1
+    assert items[0]["balances"][0]["location_id"] == locations["A"]
     assert items[0]["balances"][0]["quantity"] == 10

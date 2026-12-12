@@ -3,8 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for
 
 from database import create_database
 from operations import get_stock_items, get_locations, add_stock_items, remove_stock_from_location, move_stock
-from models import Bolt, Nut, Washer, Stock, Item
-from classes import Inventory
+from classes import Bolt, Nut, Washer, Stock, Item, Inventory
 
 app = Flask(__name__)
 
@@ -17,6 +16,9 @@ def index():
 
     items = get_stock_items()
     locations = get_locations()
+    materials = sorted({
+        item["material"] for item in items if item["material"]
+    })
 
     message = request.args.get("message")
     error = request.args.get("error")
@@ -25,6 +27,7 @@ def index():
         "index.html",
         items=items,
         locations=locations,
+        materials=materials,
         message=message,
         error=error,
     )
@@ -86,25 +89,29 @@ def items_page():
         filtered_items = []
         error = "Průměr musí být zadán jako platné číslo."
 
-    materials = [
-        "Ocel",
-        "Nerezová ocel",
-        "Hliník",
-        "Mosaz",
-        "Plast",
-        "Jiné"
-    ]
+    # Filtrační hodnoty odvozujeme ze skutečných dat v databázi.
+    materials = sorted({
+        item["material"] for item in items if item["material"]
+    })
+    categories = sorted({
+        item["category"] for item in items if item["category"]
+    })
+    positions = sorted({
+        location["position"] for location in locations
+    })
 
     return render_template(
         "items.html",
         items=filtered_items,
-        locations=get_locations(),
+        locations=locations,
         name=name or "",
         category=category or "",
         material=material or "",
         diameter=diameter or "",
         position=position or "",
         materials=materials,
+        categories=categories,
+        positions=positions,
         error=error,
         message=message,
         result_count=len(filtered_items)
