@@ -102,3 +102,31 @@ def test_move_route_invalid_data(client):
 
     assert response.status_code == 302
     assert "error=" in response.headers["Location"]
+
+def test_material_and_filter_options_are_dynamic(client, locations):
+    """Ověření, že materiály, kategorie a regály vycházejí z databáze."""
+
+    bolt = Bolt(
+        name="Šroub Ti M8",
+        diameter=8,
+        length=40,
+        material="Titan"
+    )
+
+    add_stock_item(bolt, locations["A"], 4)
+
+    index_response = client.get("/")
+    items_response = client.get("/items")
+
+    assert index_response.status_code == 200
+    assert items_response.status_code == 200
+
+    # Nový materiál se nabídne ve formuláři a také ve filtru.
+    assert "Titan" in index_response.get_data(as_text=True)
+    assert "Titan" in items_response.get_data(as_text=True)
+
+    # Kategorie a skladovací místa se zobrazují podle skutečných dat.
+    items_html = items_response.get_data(as_text=True)
+    assert "Šroub" in items_html
+    assert "Regál A" in items_html
+    assert "Regál B" in items_html
